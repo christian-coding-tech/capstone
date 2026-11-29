@@ -375,6 +375,11 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        let hasRoomModel = false;
+        if (navState.destination === 'Room') {
+            hasRoomModel = window.CampusModelViewer.showRoom(details);
+        }
+
         navState.step = 'directions';
         navInput.disabled = true;
 
@@ -395,8 +400,6 @@ document.addEventListener('DOMContentLoaded', () => {
         navAppendMsg(reply, 'bot');
 
         if (navState.destination === 'Room') {
-            const hasRoomModel = window.CampusModelViewer
-                && window.CampusModelViewer.showRoom(details);
             navState.step = 'details';
             await navBotSay(hasRoomModel
                 ? `I'm loading the 3D model for ${details} in the campus preview.`
