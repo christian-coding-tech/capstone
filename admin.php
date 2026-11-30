@@ -82,6 +82,10 @@ $admin_name = $_SESSION['user_name'];
                 <button class="tab-btn" data-tab="students">
                     <i class="fa-solid fa-user-graduate"></i> Students
                 </button>
+                <button class="tab-btn" data-tab="student-proposals" id="adminStudentProposalTab">
+                    <i class="fa-solid fa-file-signature"></i> Student Proposals
+                    <span class="badge" id="badge-student-proposals"></span>
+                </button>
                 <button class="tab-btn" data-tab="feedback">
                     <i class="fa-solid fa-comments"></i> Feedback
                     <span class="badge badge-yellow" id="badge-feedback"></span>

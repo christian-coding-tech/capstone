@@ -804,6 +804,65 @@ body.scanner-open .fab-btn { visibility: hidden !important; pointer-events: none
     }
 }
 
+.student-proposals {
+    margin: 28px 0;
+    padding: 22px;
+    border: 1px solid var(--system-border);
+    border-radius: 20px;
+    background: rgba(9, 20, 34, 0.62);
+}
+
+.student-proposals-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 18px;
+}
+
+.student-proposals-heading h2 {
+    margin-bottom: 5px;
+    color: var(--system-ink);
+    font-size: 1.15rem;
+}
+
+.student-proposals-heading p,
+.proposal-deadline,
+.proposal-reason {
+    color: var(--system-muted);
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+.student-proposals-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.proposal-deadline,
+.proposal-reason { margin-top: 10px; }
+
+.proposal-file-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 10px;
+    color: var(--system-cyan);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.proposal-file-link:hover { text-decoration: underline; }
+
+.student-proposal-card .status-pill { max-width: 220px; text-align: center; }
+
+@media (max-width: 600px) {
+    .student-proposals { padding: 16px; }
+    .student-proposals-heading { align-items: flex-start; flex-direction: column; }
+}
+
 @media (max-width: 480px) {
     .modal-box,
     .modal-box-wide { padding: 28px 18px; }

@@ -85,6 +85,10 @@ $teacher_name = $_SESSION['user_name'];
                 <button class="tab-btn" data-tab="hosted-events">
                     <i class="fa-solid fa-clock-rotate-left"></i> Event History
                 </button>
+                <button class="tab-btn" data-tab="student-proposals" id="studentProposalTab">
+                    <i class="fa-solid fa-file-signature"></i> Student Proposals
+                    <span class="badge" id="badge-student-proposals"></span>
+                </button>
             </div>
 
             <!-- Date Filter -->

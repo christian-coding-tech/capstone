@@ -11,6 +11,7 @@ The system provides these main features:
 - Teacher and student directory lookups use active database accounts and are available only to signed-in teachers and administrators.
 - Interactive 3D campus navigation with clickable campus/room waypoints, room model switching, zoom, and 360-degree drag-to-orbit controls.
 - Student and teacher reservation workflows.
+- Student room-reservation proposals routed to a selected teacher, with required reasons for rejection, daily 1 PM reminders, and automatic administrator escalation after 3 days.
 - Course-targeted campus events, student event history, personal student QR codes, event QR attendance, and host attendance tracking.
 - Event hosts can authorize additional active teachers or student representatives to scan attendance QR codes.
 - Teacher schedules and venue availability.
@@ -68,7 +69,9 @@ aclc_campus.sql        Database schema with retained account and venue records
 - Personal ID and event-pass QR codes are generated as 1024×1024 PNGs for clear screen scanning. Existing smaller personal QR images are upgraded automatically when a student dashboard loads.
 - Event-specific student QR passes remain visible as read-only records in Event History after the event; scans are rejected outside the event's valid check-in period.
 - Only the event's submitting teacher, an additional authorized active teacher, or an authorized student representative can scan QR codes. Hosts manage additional scanners on their event card. Camera scanning requires HTTPS (or localhost) and camera permission.
-- Authenticated student, teacher/staff, and admin dashboards display an event-invitation bell; visitors do not receive account notifications.
+- Authenticated student, teacher/staff, and admin dashboards display an account notification bell for event invitations and proposal workflow updates; visitors do not receive account notifications.
+- On existing databases, run `db/student_proposals_migration.sql` once before deploying student proposal workflows. Fresh imports from `aclc_campus.sql` already include the proposal and notification tables.
+- Schedule `php C:\xampp\htdocs\capstone\auth\process_student_proposals.php` to run every 5 minutes with the PHP/MySQL server time zone set to Asia/Manila. It issues at most one reminder per proposal per day at or after 1 PM and escalates proposals once their 3-day review deadline passes. Keep the task enabled for reliable reminders and escalation. For a local XAMPP scheduled task, set `HTTP_HOST=localhost` before invoking PHP so the CLI task uses the local database configuration.
 - Event hosts and their authorized scanners can review attendance rosters from the event card. Admins can review rosters from Events or an approved event on the Schedule calendar but cannot scan attendance.
 - QR image generation and camera scanning use browser-loaded QR libraries; camera scanning requires HTTPS (or localhost) and camera permission. Campus assistant chatbots use local venue and reservation data when the optional Gemini API key is not configured.
 - A dedicated loading indicator appears only while signing in or out; regular page navigation does not show a system-wide blocking loader.

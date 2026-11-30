@@ -5,15 +5,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[char]));
-    const dateLabel = value => new Date(`${value}T00:00:00`).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' });
     let isOpen = false;
     let lastData = { unread: 0, data: [] };
 
-    root.innerHTML = `<button type="button" class="notification-bell" aria-label="Open event invitations" aria-expanded="false">
+    root.innerHTML = `<button type="button" class="notification-bell" aria-label="Open notifications" aria-expanded="false">
         <i class="fa-regular fa-bell"></i><span class="notification-count" hidden></span>
-    </button><section class="notification-popover" hidden aria-label="Event invitations">
-        <div class="notification-popover-heading"><div><strong>Event invitations</strong><span class="notification-subtitle">Updates for your account</span></div><button type="button" class="notification-refresh" aria-label="Refresh notifications"><i class="fa-solid fa-rotate"></i></button></div>
-        <div class="notification-list" aria-live="polite"><div class="notification-loading">Loading invitations…</div></div>
+    </button><section class="notification-popover" hidden aria-label="Notifications">
+        <div class="notification-popover-heading"><div><strong>Notifications</strong><span class="notification-subtitle">Updates for your account</span></div><button type="button" class="notification-refresh" aria-label="Refresh notifications"><i class="fa-solid fa-rotate"></i></button></div>
+        <div class="notification-list" aria-live="polite"><div class="notification-loading">Loading notifications…</div></div>
     </section>`;
 
     const bell = root.querySelector('.notification-bell');
@@ -26,13 +25,13 @@ document.addEventListener('DOMContentLoaded', () => {
         count.hidden = !data.unread;
         count.textContent = data.unread > 99 ? '99+' : data.unread;
         if (!data.data.length) {
-            list.innerHTML = '<div class="notification-empty"><i class="fa-regular fa-calendar-xmark"></i><span>No upcoming event invitations.</span></div>';
+            list.innerHTML = '<div class="notification-empty"><i class="fa-regular fa-bell"></i><span>No new notifications.</span></div>';
             return;
         }
-        list.innerHTML = data.data.map(item => `<a class="notification-item ${Number(item.invite_read) ? '' : 'is-unread'}" href="student.php#eventHistory">
-            <span class="notification-item-icon"><i class="fa-solid fa-calendar-check"></i></span>
-            <span class="notification-item-copy"><strong>${escapeHtml(item.event_name)}</strong><span>${escapeHtml(item.venue_name)} · ${escapeHtml(dateLabel(item.date_of_use))}</span><small>Hosted by ${escapeHtml(item.host_name)}</small></span>
-            ${Number(item.invite_read) ? '' : '<i class="notification-unread-dot" aria-label="Unread"></i>'}
+        list.innerHTML = data.data.map(item => `<a class="notification-item ${item.is_read ? '' : 'is-unread'}" href="${escapeHtml(item.href)}">
+            <span class="notification-item-icon"><i class="fa-solid ${item.kind === 'event' ? 'fa-calendar-check' : 'fa-file-signature'}"></i></span>
+            <span class="notification-item-copy"><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.detail)}</span><small>${escapeHtml(new Date(item.created_at.replace(' ', 'T')).toLocaleString('en-PH'))}</small></span>
+            ${item.is_read ? '' : '<i class="notification-unread-dot" aria-label="Unread"></i>'}
         </a>`).join('');
     }
 
@@ -55,7 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const response = await fetch('auth/event_notifications.php', { method: 'POST', body: form, headers: { Accept: 'application/json' } });
             const data = await response.json();
             if (response.ok && data.success) {
-                lastData.data.forEach(item => { item.invite_read = 1; });
+                lastData.data.forEach(item => { item.is_read = 1; });
                 lastData.unread = 0;
                 render(lastData);
             }

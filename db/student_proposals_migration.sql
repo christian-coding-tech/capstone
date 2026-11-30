@@ -1,0 +1,47 @@
+-- Run once on existing databases before deploying student proposal workflows.
+CREATE TABLE student_proposals (
+    id INT NOT NULL AUTO_INCREMENT,
+    student_id INT NOT NULL,
+    reviewer_id INT NOT NULL,
+    reviewer_type ENUM('adviser', 'department_head', 'subject_teacher') NOT NULL,
+    venue_id INT NOT NULL,
+    event_name VARCHAR(100) NOT NULL,
+    date_of_use DATE NOT NULL,
+    time_start TIME NOT NULL,
+    time_end TIME NOT NULL,
+    proposal_pdf VARCHAR(255) DEFAULT NULL,
+    status ENUM('pending_review', 'submitted_admin', 'escalated', 'approved', 'rejected') NOT NULL DEFAULT 'pending_review',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    deadline_at DATETIME NOT NULL,
+    reviewed_at DATETIME DEFAULT NULL,
+    resolved_at DATETIME DEFAULT NULL,
+    reviewer_reason TEXT DEFAULT NULL,
+    escalation_reason TEXT DEFAULT NULL,
+    resolution_reason TEXT DEFAULT NULL,
+    escalated_at DATETIME DEFAULT NULL,
+    reservation_id INT DEFAULT NULL,
+    PRIMARY KEY (id),
+    KEY student_proposals_student (student_id, created_at),
+    KEY student_proposals_reviewer (reviewer_id, status, deadline_at),
+    KEY student_proposals_admin (status, created_at),
+    CONSTRAINT student_proposals_student_fk FOREIGN KEY (student_id) REFERENCES users (id) ON DELETE CASCADE,
+    CONSTRAINT student_proposals_reviewer_fk FOREIGN KEY (reviewer_id) REFERENCES users (id),
+    CONSTRAINT student_proposals_venue_fk FOREIGN KEY (venue_id) REFERENCES venues (id),
+    CONSTRAINT student_proposals_reservation_fk FOREIGN KEY (reservation_id) REFERENCES reservations (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE proposal_notifications (
+    id INT NOT NULL AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    proposal_id INT NOT NULL,
+    notification_type VARCHAR(40) NOT NULL,
+    message TEXT NOT NULL,
+    reminder_date DATE DEFAULT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    read_at DATETIME DEFAULT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY proposal_notification_daily (user_id, proposal_id, notification_type, reminder_date),
+    KEY proposal_notifications_user (user_id, read_at, created_at),
+    CONSTRAINT proposal_notifications_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+    CONSTRAINT proposal_notifications_proposal_fk FOREIGN KEY (proposal_id) REFERENCES student_proposals (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

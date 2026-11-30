@@ -65,6 +65,7 @@ $counts = [
     'approved' => countUpdatedSince($pdo, 'approved', $seen['approved'] ?? null),
     'rejected' => countUpdatedSince($pdo, 'rejected', $seen['rejected'] ?? null),
     'feedback' => countNewFeedback($pdo, $seen['feedback'] ?? null),
+    'student-proposals' => (int) $pdo->query("SELECT COUNT(*) FROM student_proposals WHERE status IN ('submitted_admin', 'escalated')")->fetchColumn(),
 ];
 
 echo json_encode(['success' => true, 'counts' => $counts]);

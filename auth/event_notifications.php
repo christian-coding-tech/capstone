@@ -14,6 +14,8 @@ try {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $markRead = $pdo->prepare('UPDATE event_attendees SET invite_read = 1 WHERE user_id = ? AND invite_read = 0');
         $markRead->execute([$_SESSION['user_id']]);
+        $proposalRead = $pdo->prepare('UPDATE proposal_notifications SET read_at = NOW() WHERE user_id = ? AND read_at IS NULL');
+        $proposalRead->execute([$_SESSION['user_id']]);
         echo json_encode(['success' => true]);
         exit;
     }
@@ -39,13 +41,39 @@ try {
         ORDER BY ea.invited_at DESC, r.date_of_use, r.time_start
         LIMIT 30");
     $stmt->execute([$_SESSION['user_id']]);
-    $notifications = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    $unread = 0;
-    foreach ($notifications as $notification) {
-        if (!(int) $notification['invite_read']) $unread++;
+    $eventInvitations = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $notifications = [];
+    foreach ($eventInvitations as $notification) {
+        $notifications[] = [
+            'kind' => 'event',
+            'title' => $notification['event_name'],
+            'detail' => $notification['venue_name'] . ' · ' . $notification['date_of_use'] . ' · Hosted by ' . $notification['host_name'],
+            'created_at' => $notification['invited_at'],
+            'is_read' => (int) $notification['invite_read'],
+            'href' => 'student.php#eventHistory'
+        ];
     }
+    $proposalStmt = $pdo->prepare('SELECT message, created_at, read_at FROM proposal_notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 30');
+    $proposalStmt->execute([$_SESSION['user_id']]);
+    $proposalItems = $proposalStmt->fetchAll(PDO::FETCH_ASSOC);
+    $href = $_SESSION['role'] === 'student' ? 'student.php#studentProposals'
+        : ($_SESSION['role'] === 'teacher' ? 'teacher.php#student-proposals' : 'admin.php#student-proposals');
+    foreach ($proposalItems as $item) {
+        $notifications[] = [
+            'kind' => 'proposal',
+            'title' => 'Room reservation proposal',
+            'detail' => $item['message'],
+            'created_at' => $item['created_at'],
+            'is_read' => $item['read_at'] !== null,
+            'href' => $href
+        ];
+    }
+    usort($notifications, static fn(array $left, array $right): int => strcmp($right['created_at'], $left['created_at']));
+    $notifications = array_slice($notifications, 0, 30);
+    $unread = count(array_filter($notifications, static fn(array $item): bool => !$item['is_read']));
     echo json_encode(['success' => true, 'unread' => $unread, 'data' => $notifications]);
 } catch (Throwable $e) {
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Notifications are temporarily unavailable. Apply the department and notifications database migration.']);
+    error_log('Account notification load failed: ' . $e->getMessage());
+    echo json_encode(['success' => false, 'message' => 'Notifications are temporarily unavailable. Apply the required event and student proposal migrations.']);
 }

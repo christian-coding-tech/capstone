@@ -137,7 +137,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const res  = await fetch('auth/get_admin_badge_counts.php');
             const data = await res.json();
             if (!data.success) return;
-            ['pending', 'approved', 'rejected', 'feedback'].forEach(k => {
+            ['pending', 'approved', 'rejected', 'feedback', 'student-proposals'].forEach(k => {
                 const b = document.getElementById(`badge-${k}`);
                 if (!b) return;
                 if (data.counts[k] > 0) { b.textContent = data.counts[k]; b.classList.add('visible'); }
@@ -147,7 +147,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ── Tab switching ──
-    const noFilterTabs = ['schedule', 'events', 'teachers', 'students'];
+    const noFilterTabs = ['schedule', 'events', 'teachers', 'students', 'student-proposals'];
 
     tabBtns.forEach(btn => {
             btn.addEventListener('click', async () => {
@@ -196,6 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
             events: () => EventTools.renderEvents(tabContent),
             teachers: loadTeachers,
             students: loadStudents,
+            'student-proposals': loadStudentProposals,
             feedback: loadFeedback,
         };
         (routes[activeTab] || loadReservations)();
@@ -216,11 +217,85 @@ document.addEventListener('DOMContentLoaded', () => {
                 tabContent.innerHTML = emptyHtml('No reservations found.');
                 return;
             }
+
             reservationCache = {};
             data.data.forEach(r => { reservationCache[r.id] = r; });
             tabContent.innerHTML = data.data.map(buildReservationCard).join('');
         } catch { tabContent.innerHTML = errorHtml(); }
     }
+
+    async function loadStudentProposals() {
+        tabContent.innerHTML = loadingHtml();
+        const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[char]));
+        try {
+            const response = await fetch('auth/student_proposals.php?action=list');
+            const data = await response.json();
+            if (!response.ok || !data.success) throw new Error(data.message || 'Could not load student proposals.');
+            if (!data.data.length) {
+                tabContent.innerHTML = emptyHtml('No student proposals are awaiting administrator review.');
+                return;
+            }
+            tabContent.innerHTML = data.data.map(proposal => {
+                const status = proposal.status === 'escalated' ? 'Escalated' : 'Teacher reviewed';
+                const reason = proposal.status === 'escalated'
+                    ? `<div class="rejection-reason"><strong><i class="fa-solid fa-triangle-exclamation"></i> Escalation reason</strong>${escape(proposal.escalation_reason)}</div>`
+                    : '';
+                const pdf = proposal.proposal_pdf
+                    ? `<a class="proposal-file-link" href="uploads/proposals/${encodeURIComponent(proposal.proposal_pdf)}" target="_blank" rel="noopener"><i class="fa-solid fa-file-pdf"></i> View proposal PDF</a>`
+                    : '';
+                return `<article class="request-card">
+                    <div class="card-left">
+                        <div class="card-teacher"><i class="fa-solid fa-user-graduate"></i> ${escape(proposal.student_name)}</div>
+                        <div class="card-venue">${escape(proposal.event_name)}</div>
+                        <div class="card-event">${escape(proposal.venue_name)} · Reviewed by ${escape(proposal.reviewer_name)} (${escape(proposal.reviewer_type.replace('_', ' '))})</div>
+                        <div class="card-meta"><span><i class="fa-solid fa-calendar"></i> ${escape(formatDate(proposal.date_of_use))}</span>
+                        <span><i class="fa-solid fa-clock"></i> ${escape(formatTime(proposal.time_start))} – ${escape(formatTime(proposal.time_end))}</span>
+                        <span><i class="fa-solid fa-paper-plane"></i> Submitted ${escape(formatDateTime(proposal.created_at))}</span></div>
+                        ${reason}${pdf}
+                    </div>
+                    <div class="card-right">
+                        <span class="status-pill pill-pending">${status}</span>
+                        <div class="card-actions">
+                            <button class="action-btn approve-btn" data-admin-proposal-approve="${Number(proposal.id)}"><i class="fa-solid fa-check"></i> Approve reservation</button>
+                            <button class="action-btn reject-btn" data-admin-proposal-reject="${Number(proposal.id)}"><i class="fa-solid fa-xmark"></i> Reject</button>
+                        </div>
+                    </div>
+                </article>`;
+            }).join('');
+        } catch (error) {
+            tabContent.innerHTML = `<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>${escape(error.message)}</span></div>`;
+        }
+    }
+
+    tabContent.addEventListener('click', async event => {
+        const approveButton = event.target.closest('[data-admin-proposal-approve]');
+        const rejectButton = event.target.closest('[data-admin-proposal-reject]');
+        if (!approveButton && !rejectButton) return;
+        const reason = rejectButton ? window.prompt('Enter the required reason for rejecting this proposal:') : '';
+        if (rejectButton && (!reason || !reason.trim())) {
+            if (reason !== null) window.alert('A rejection reason is required.');
+            return;
+        }
+        if (approveButton && !window.confirm('Approve this proposal and confirm the room reservation?')) return;
+        const button = approveButton || rejectButton;
+        const form = new FormData();
+        form.append('action', approveButton ? 'approve' : 'reject');
+        form.append('proposal_id', button.dataset.adminProposalApprove || button.dataset.adminProposalReject);
+        if (rejectButton) form.append('reason', reason.trim());
+        button.disabled = true;
+        try {
+            const response = await fetch('auth/student_proposals.php', { method: 'POST', body: form });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.message || 'Could not update proposal.');
+            loadStudentProposals();
+            loadBadges();
+        } catch (error) {
+            window.alert(error.message);
+            button.disabled = false;
+        }
+    });
 
     function buildReservationCard(r) {
         const pillClass = { pending: 'pill-pending', approved: 'pill-approved', rejected: 'pill-rejected' }[r.status];
@@ -1041,5 +1116,9 @@ document.addEventListener('DOMContentLoaded', () => {
     fetch('auth/mark_admin_seen.php', { method: 'POST', body: initFd });
 
     loadBadges();
-    loadContent();
+    if (window.location.hash === '#student-proposals') {
+        document.getElementById('adminStudentProposalTab').click();
+    } else {
+        loadContent();
+    }
 });

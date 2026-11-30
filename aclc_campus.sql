@@ -402,6 +402,53 @@ ALTER TABLE `event_scan_authorizations`
   ADD CONSTRAINT `scan_authorization_event_fk` FOREIGN KEY (`reservation_id`) REFERENCES `reservations` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `scan_authorization_user_fk` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `scan_authorization_granter_fk` FOREIGN KEY (`granted_by`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+CREATE TABLE `student_proposals` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `student_id` int(11) NOT NULL,
+  `reviewer_id` int(11) NOT NULL,
+  `reviewer_type` enum('adviser','department_head','subject_teacher') NOT NULL,
+  `venue_id` int(11) NOT NULL,
+  `event_name` varchar(100) NOT NULL,
+  `date_of_use` date NOT NULL,
+  `time_start` time NOT NULL,
+  `time_end` time NOT NULL,
+  `proposal_pdf` varchar(255) DEFAULT NULL,
+  `status` enum('pending_review','submitted_admin','escalated','approved','rejected') NOT NULL DEFAULT 'pending_review',
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `deadline_at` datetime NOT NULL,
+  `reviewed_at` datetime DEFAULT NULL,
+  `resolved_at` datetime DEFAULT NULL,
+  `reviewer_reason` text DEFAULT NULL,
+  `escalation_reason` text DEFAULT NULL,
+  `resolution_reason` text DEFAULT NULL,
+  `escalated_at` datetime DEFAULT NULL,
+  `reservation_id` int(11) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `student_proposals_student` (`student_id`,`created_at`),
+  KEY `student_proposals_reviewer` (`reviewer_id`,`status`,`deadline_at`),
+  KEY `student_proposals_admin` (`status`,`created_at`),
+  CONSTRAINT `student_proposals_student_fk` FOREIGN KEY (`student_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `student_proposals_reviewer_fk` FOREIGN KEY (`reviewer_id`) REFERENCES `users` (`id`),
+  CONSTRAINT `student_proposals_venue_fk` FOREIGN KEY (`venue_id`) REFERENCES `venues` (`id`),
+  CONSTRAINT `student_proposals_reservation_fk` FOREIGN KEY (`reservation_id`) REFERENCES `reservations` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `proposal_notifications` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL,
+  `proposal_id` int(11) NOT NULL,
+  `notification_type` varchar(40) NOT NULL,
+  `message` text NOT NULL,
+  `reminder_date` date DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `read_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `proposal_notification_daily` (`user_id`,`proposal_id`,`notification_type`,`reminder_date`),
+  KEY `proposal_notifications_user` (`user_id`,`read_at`,`created_at`),
+  CONSTRAINT `proposal_notifications_user_fk` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `proposal_notifications_proposal_fk` FOREIGN KEY (`proposal_id`) REFERENCES `student_proposals` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

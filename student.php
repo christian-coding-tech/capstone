@@ -62,6 +62,20 @@ $student_name = $_SESSION['user_name'];
                 <a class="dashboard-shortcut" href="index.php"><i class="fa-solid fa-house"></i> Landing page</a>
             </div>
         </section>
+        <section class="student-proposals" id="studentProposals" aria-labelledby="studentProposalsTitle">
+            <div class="student-proposals-heading">
+                <div>
+                    <h2 id="studentProposalsTitle">Room reservation proposals</h2>
+                    <p>Send a proposal to a teacher for review before it reaches the administrator.</p>
+                </div>
+                <button class="dashboard-shortcut primary" type="button" id="openStudentProposal">
+                    <i class="fa-solid fa-file-circle-plus"></i> New proposal
+                </button>
+            </div>
+            <div class="student-proposals-list" id="studentProposalsList" aria-live="polite">
+                <div class="loading-state"><i class="fa-solid fa-spinner fa-spin"></i><span>Loading proposals…</span></div>
+            </div>
+        </section>
         <div class="tabs-wrapper" id="eventHistory">
             <div class="tabs">
                 <button class="tab-btn active" data-history="upcoming"><i class="fa-solid fa-hourglass-half"></i> On-going / Pre-booked</button>
@@ -78,6 +92,60 @@ $student_name = $_SESSION['user_name'];
         </div>
 
     </main>
+
+    <div class="modal-overlay" id="studentProposalModal" role="dialog" aria-modal="true" aria-labelledby="studentProposalTitle" aria-hidden="true">
+        <div class="modal-box">
+            <button type="button" class="modal-close" id="studentProposalClose" aria-label="Close proposal form"><i class="fa-solid fa-xmark"></i></button>
+            <h2 class="modal-title" id="studentProposalTitle">New room reservation proposal</h2>
+            <p class="modal-subtitle">A reviewing teacher has 3 days to review this proposal before it is sent to the administrator.</p>
+            <div class="modal-error" id="studentProposalError"></div>
+            <form class="modal-form" id="studentProposalForm" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="studentProposalEvent">Event / purpose</label>
+                    <input type="text" id="studentProposalEvent" name="event_name" maxlength="100" required>
+                </div>
+                <div class="form-group">
+                    <label for="studentProposalVenue">Venue</label>
+                    <select id="studentProposalVenue" name="venue_id" required><option value="">Select a venue</option></select>
+                </div>
+                <div class="form-group">
+                    <label for="studentReviewerType">Send to</label>
+                    <select id="studentReviewerType" name="reviewer_type" required>
+                        <option value="adviser">Class or organization adviser</option>
+                        <option value="department_head">Department head</option>
+                        <option value="subject_teacher">Subject teacher</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="studentReviewer">Reviewing teacher</label>
+                    <select id="studentReviewer" name="reviewer_id" required><option value="">Select a teacher</option></select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="studentProposalDate">Date of use</label>
+                        <input type="date" id="studentProposalDate" name="date_of_use" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="studentProposalPdf">Proposal PDF <span class="optional">(optional, max 5MB)</span></label>
+                        <input type="file" id="studentProposalPdf" name="proposal_pdf" accept="application/pdf,.pdf">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="studentProposalStart">Time start</label>
+                        <input type="time" id="studentProposalStart" name="time_start" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="studentProposalEnd">Time end</label>
+                        <input type="time" id="studentProposalEnd" name="time_end" required>
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn" id="studentProposalSubmit">
+                    <span>Submit proposal</span><i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+        </div>
+    </div>
 
     <div class="modal-overlay qr-modal-overlay" id="studentQrModal" role="dialog" aria-modal="true" aria-labelledby="studentQrTitle" aria-hidden="true" hidden>
         <section class="modal-box qr-modal-box">
@@ -124,6 +192,7 @@ $student_name = $_SESSION['user_name'];
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script src="js/event-tools.js"></script>
     <script src="js/student-events.js"></script>
+    <script src="js/student-proposals.js"></script>
     <script src="js/account-notifications.js"></script>
     <div class="action-loader" id="actionLoader" role="status" aria-live="polite" aria-hidden="true">
         <div class="action-loader-card">

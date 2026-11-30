@@ -23,6 +23,9 @@ $counts = ['pending' => 0, 'approved' => 0, 'rejected' => 0];
 foreach ($rows as $row) {
     $counts[$row['status']] = (int)$row['count'];
 }
+$proposalCount = $pdo->prepare("SELECT COUNT(*) FROM student_proposals WHERE reviewer_id = ? AND status = 'pending_review'");
+$proposalCount->execute([$teacher_id]);
+$counts['student-proposals'] = (int) $proposalCount->fetchColumn();
 
 echo json_encode(['success' => true, 'counts' => $counts]);
 exit;

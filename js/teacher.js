@@ -65,7 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = await res.json();
             if (!data.success) return;
             const counts = data.counts;
-            ['pending', 'approved', 'rejected'].forEach(status => {
+            ['pending', 'approved', 'rejected', 'student-proposals'].forEach(status => {
                 const badge = document.getElementById(`badge-${status}`);
                 if (!badge) return;
                 if (counts[status] > 0) {
@@ -177,8 +177,9 @@ document.addEventListener('DOMContentLoaded', () => {
             activeTab = btn.dataset.tab;
 
             const isHostedEvents = activeTab === 'hosted-events';
-            document.querySelector('.date-filter').style.display = isHostedEvents ? 'none' : 'flex';
-            if (!isHostedEvents) {
+            const isStudentProposals = activeTab === 'student-proposals';
+            document.querySelector('.date-filter').style.display = isHostedEvents || isStudentProposals ? 'none' : 'flex';
+            if (!isHostedEvents && !isStudentProposals) {
                 const fd = new FormData();
                 fd.append('status', activeTab);
                 await fetch('auth/mark_read.php', { method: 'POST', body: fd });
@@ -188,8 +189,77 @@ document.addEventListener('DOMContentLoaded', () => {
             if (badge) { badge.textContent = ''; badge.classList.remove('visible'); }
 
             if (isHostedEvents) EventTools.renderEvents(tabContent);
+            else if (isStudentProposals) loadStudentProposals();
             else loadReservations();
         });
+    });
+
+    async function loadStudentProposals() {
+        tabContent.innerHTML = '<div class="loading-state"><i class="fa-solid fa-spinner fa-spin"></i><span>Loading student proposals…</span></div>';
+        const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[char]));
+        try {
+            const response = await fetch('auth/student_proposals.php?action=list');
+            const data = await response.json();
+            if (!response.ok || !data.success) throw new Error(data.message || 'Could not load student proposals.');
+            if (!data.data.length) {
+                tabContent.innerHTML = '<div class="empty-state"><i class="fa-solid fa-inbox"></i><span>No student proposals are awaiting your review.</span></div>';
+                return;
+            }
+            tabContent.innerHTML = data.data.map(proposal => {
+                const pdf = proposal.proposal_pdf
+                    ? `<a class="proposal-file-link" href="uploads/proposals/${encodeURIComponent(proposal.proposal_pdf)}" target="_blank" rel="noopener"><i class="fa-solid fa-file-pdf"></i> View proposal PDF</a>`
+                    : '';
+                return `<article class="request-card">
+                    <div class="card-left">
+                        <div class="card-teacher"><i class="fa-solid fa-user-graduate"></i> ${escape(proposal.student_name)}</div>
+                        <div class="card-venue">${escape(proposal.event_name)}</div>
+                        <div class="card-event">${escape(proposal.venue_name)} · ${escape(proposal.reviewer_type.replace('_', ' '))}</div>
+                        <div class="card-meta"><span><i class="fa-solid fa-calendar"></i> ${escape(formatDate(proposal.date_of_use))}</span>
+                        <span><i class="fa-solid fa-clock"></i> ${escape(formatTime(proposal.time_start))} – ${escape(formatTime(proposal.time_end))}</span>
+                        <span><i class="fa-solid fa-hourglass-half"></i> Review due ${escape(formatDateTime(proposal.deadline_at))}</span></div>
+                        ${pdf}
+                    </div>
+                    <div class="card-right">
+                        <span class="status-pill pill-pending">Awaiting your review</span>
+                        <div class="card-actions">
+                            <button class="action-btn approve-btn" data-proposal-forward="${Number(proposal.id)}"><i class="fa-solid fa-share"></i> Send to admin</button>
+                            <button class="action-btn reject-btn" data-proposal-reject="${Number(proposal.id)}"><i class="fa-solid fa-xmark"></i> Reject</button>
+                        </div>
+                    </div>
+                </article>`;
+            }).join('');
+        } catch (error) {
+            tabContent.innerHTML = `<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>${escape(error.message)}</span></div>`;
+        }
+    }
+
+    tabContent.addEventListener('click', async event => {
+        const forwardButton = event.target.closest('[data-proposal-forward]');
+        const rejectButton = event.target.closest('[data-proposal-reject]');
+        if (!forwardButton && !rejectButton) return;
+        const reason = rejectButton ? window.prompt('Enter the required reason for rejecting this proposal:') : '';
+        if (rejectButton && (!reason || !reason.trim())) {
+            if (reason !== null) window.alert('A rejection reason is required.');
+            return;
+        }
+        if (forwardButton && !window.confirm('Send this proposal to the administrator for final review?')) return;
+        const button = forwardButton || rejectButton;
+        const form = new FormData();
+        form.append('action', forwardButton ? 'forward' : 'reject');
+        form.append('proposal_id', button.dataset.proposalForward || button.dataset.proposalReject);
+        if (rejectButton) form.append('reason', reason.trim());
+        button.disabled = true;
+        try {
+            const response = await fetch('auth/student_proposals.php', { method: 'POST', body: form });
+            const data = await response.json();
+            if (!response.ok || !data.success) throw new Error(data.message || 'Could not update proposal.');
+            await loadStudentProposals();
+        } catch (error) {
+            window.alert(error.message);
+            button.disabled = false;
+        }
     });
 
     document.getElementById('teacherScanQr').addEventListener('click', () => {
@@ -503,5 +573,9 @@ document.addEventListener('DOMContentLoaded', () => {
     loadEventDepartments();
     syncAudienceFields();
     loadBadges();
-    loadReservations();
+    if (window.location.hash === '#student-proposals') {
+        document.getElementById('studentProposalTab').click();
+    } else {
+        loadReservations();
+    }
 });
