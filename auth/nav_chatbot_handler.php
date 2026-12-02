@@ -56,7 +56,31 @@ $roomNames = [
     108 => ['managing room', 'management room'],
     109 => ['guidance office', 'guidance room'],
     110 => ['classroom 110'],
+    201 => ['classroom 201'],
+    202 => ['classroom 202'],
+    203 => ['classroom 203'],
+    204 => ['classroom 204'],
+    205 => ['classroom 205'],
+    206 => ['classroom 206'],
+    207 => ['classroom 207'],
+    208 => ['classroom 208'],
+    209 => ['classroom 209'],
+    210 => ['classroom 210'],
+    211 => ['classroom 211'],
+    212 => ['classroom 212'],
+    303 => ['classroom 303'],
+    305 => ['computer laboratory room 305', 'computer laboratory 305', 'classroom 305'],
+    306 => ['classroom 306'],
+    307 => ['ssd ssg office', 'ssd-ssg office', 'room 307'],
+    308 => ['classroom 308', 'computer laboratory room 308', 'computer laboratory 308', 'computer lab 308'],
+    309 => ['classroom 309'],
+    310 => ['classroom 310'],
+    311 => ['school publication room', 'school publication office'],
 ];
+$roomFloors = [];
+foreach (array_keys($roomNames) as $number) {
+    $roomFloors[$number] = (int) floor($number / 100);
+}
 if (preg_match('/\b(?:room|classroom)\s*#?\s*(\d{3})\b/i', $message, $roomMatch)) {
     $roomNumber = (int) $roomMatch[1];
 } elseif ($contextType === 'room' && preg_match('/\b(\d{3})\b/', $contextDestination, $roomMatch)) {
@@ -79,19 +103,24 @@ if ($roomNumber !== null) {
     if (!isset($roomNames[$roomNumber])) {
         echo json_encode([
             'success' => true,
-            'reply' => "Room {$roomNumber} is unavailable in the campus 3D room guide for now. Only Floor 1 rooms (Rooms 101–110) are currently available.",
+            'reply' => "Room {$roomNumber} does not have a model in the campus 3D guide yet. Models are available for Rooms 101-110, 201-212, 303, and 305-311.",
             'source' => 'local'
         ]);
         exit;
     }
 
-    $floorName = '1st';
+    $floorNumber = $roomFloors[$roomNumber];
+    $floorName = $floorNumber . ($floorNumber === 1 ? 'st' : ($floorNumber === 2 ? 'nd' : 'rd'));
     $currentLocation = trim((string) ($navContext['currentLocation'] ?? ''));
     $currentFloor = trim((string) ($navContext['floor'] ?? ''));
 
     if (strcasecmp($currentLocation, 'Main Building') === 0) {
         $start = $currentFloor !== '' ? "From the {$currentFloor} of the Main Building, " : '';
-        $reply = "{$start}go to the {$floorName} floor and follow the room signs to Room {$roomNumber}. Room {$roomNumber} is on the {$floorName} floor.";
+        $sameFloor = strcasecmp($currentFloor, $floorName . ' Floor') === 0;
+        $direction = $sameFloor
+            ? "follow the room signs to Room {$roomNumber}"
+            : "go to the {$floorName} floor and follow the room signs to Room {$roomNumber}";
+        $reply = "{$start}{$direction}. Room {$roomNumber} is on the {$floorName} floor.";
     } elseif ($currentLocation !== '') {
         $reply = "From {$currentLocation}, head to the Main Building and go to the {$floorName} floor. Follow the room signs to Room {$roomNumber}; it is on the {$floorName} floor.";
     } else {
@@ -205,9 +234,9 @@ if (preg_match('/\b(event|events|reservation|reservations|today)\b/', $normalize
 $venueNames = array_column($venueRows, 'name');
 $localKnowledge = "ACLC College Tacloban - Fatima Campus locations:\n";
 foreach ($locations as $location) $localKnowledge .= "- {$location[0]}: {$location[1]}\n";
-$localKnowledge .= "Available rooms in the campus 3D room guide (Floor 1 only):\n";
+$localKnowledge .= "Rooms with available campus 3D models:\n";
 foreach ($roomNames as $number => $aliases) $localKnowledge .= "- Room {$number}: " . ucfirst($aliases[0]) . "\n";
-$localKnowledge .= "Other floors are unavailable for now.\n";
+$localKnowledge .= "The room model files are available on the 1st, 2nd, and 3rd floors only.\n";
 $localKnowledge .= 'Database venues: ' . implode(', ', $venueNames) . "\n";
 $systemPrompt = "You are the ACLC Fatima Campus navigation assistant. Answer campus, room, facility, and direction questions using only this local campus information. If a detail is not listed, say so rather than inventing it. Give concise, practical directions. This assistant should answer known campus questions without relying on internet access.\n\n"
     . $localKnowledge . "\nCurrent location: " . ($navContext['currentLocation'] ?? 'Unknown')

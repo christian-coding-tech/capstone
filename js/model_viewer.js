@@ -12,8 +12,7 @@
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
-    const ambient = new THREE.HemisphereLight(0xdff4ff, 0x203a56, 1.15);
-    scene.add(ambient);
+    scene.add(new THREE.HemisphereLight(0xdff4ff, 0x203a56, 1.15));
 
     const dirLight = new THREE.DirectionalLight(0xffffff, 2.2);
     dirLight.position.set(5, 10, 8);
@@ -43,16 +42,37 @@
     const navigationStatus = document.getElementById('modelNavigationStatus');
     const models = {
         campus: { src: '3D/Aclc_Fatima_Campus.glb', label: 'ACLC Fatima Campus' },
-        room101: { src: '3D/Floor 1/Audio Comission Room 101.glb', label: 'Room 101', aliases: ['Audio Commission Room', 'Audio Commission', 'Audio Comission Room'] },
-        room102: { src: '3D/Floor 1/Collage Faculty Room 102.glb', label: 'Room 102', aliases: ['College Faculty Room', 'Collage Faculty Room', 'Faculty Room'] },
-        room103: { src: '3D/Floor 1/SHS Faculity Room 103.glb', label: 'Room 103', aliases: ['SHS Faculty Room', 'SHS Faculity Room', 'Senior High School Faculty Room'] },
-        room104: { src: '3D/Floor 1/Admission Office 104.glb', label: 'Room 104', aliases: ['Admission Office', 'Admissions Office'] },
-        room105: { src: '3D/Floor 1/Conference Room 105.glb', label: 'Room 105', aliases: ['Conference Room'] },
-        room106: { src: '3D/Floor 1/Finance Room 106.glb', label: 'Room 106', aliases: ['Finance Room', 'Finance Office'] },
-        room107: { src: '3D/Floor 1/School Director Room 107.glb', label: 'Room 107', aliases: ['School Director Room', 'School Director', 'Director Office', 'Director Room'] },
-        room108: { src: '3D/Floor 1/Managing Room 108.glb', label: 'Room 108', aliases: ['Managing Room', 'Management Room'] },
-        room109: { src: '3D/Floor 1/Guidance Office Room 109.glb', label: 'Room 109', aliases: ['Guidance Office', 'Guidance Room'] },
-        room110: { src: '3D/Floor 1/Classroom 110.glb', label: 'Room 110', aliases: ['Classroom 110'] }
+        room101: { src: '3D/Floor 1 - white/Audio Comission Room 101.glb', label: 'Room 101 · Audio Commission Room', aliases: ['Audio Commission Room', 'Audio Commission', 'Audio Comission Room'] },
+        room102: { src: '3D/Floor 1 - white/Collage Faculty Room 102.glb', label: 'Room 102 · College Faculty Room', aliases: ['College Faculty Room', 'Collage Faculty Room', 'Faculty Room'] },
+        room103: { src: '3D/Floor 1 - white/SHS Faculity Room 103.glb', label: 'Room 103 · SHS Faculty Room', aliases: ['SHS Faculty Room', 'SHS Faculity Room', 'Senior High School Faculty Room'] },
+        room104: { src: '3D/Floor 1 - white/Admission Office 104.glb', label: 'Room 104 · Admission Office', aliases: ['Admission Office', 'Admissions Office'] },
+        room105: { src: '3D/Floor 1 - white/Conference Room 105.glb', label: 'Room 105 · Conference Room', aliases: ['Conference Room'] },
+        room106: { src: '3D/Floor 1 - white/finance room 106.glb', label: 'Room 106 · Finance Room', aliases: ['Finance Room', 'Finance Office'] },
+        room107: { src: '3D/Floor 1 - white/School Director Room 107.glb', label: 'Room 107 · School Director Room', aliases: ['School Director Room', 'School Director', 'Director Office', 'Director Room'] },
+        room108: { src: '3D/Floor 1 - white/Managing Room 108.glb', label: 'Room 108 · Managing Room', aliases: ['Managing Room', 'Management Room'] },
+        room109: { src: '3D/Floor 1 - white/Guidance Office Room 109.glb', label: 'Room 109 · Guidance Office', aliases: ['Guidance Office', 'Guidance Room'] },
+        room110: { src: '3D/Floor 1 - white/Classroom 110.glb', label: 'Room 110 · Classroom', aliases: ['Classroom 110'] },
+        room201: { src: '3D/Floor 2 - yellow/classroom 201.glb', label: 'Room 201 · Classroom', aliases: ['Classroom 201'] },
+        room202: { src: '3D/Floor 2 - yellow/classroom 202.glb', label: 'Room 202 · Classroom', aliases: ['Classroom 202'] },
+        room203: { src: '3D/Floor 2 - yellow/classroom 203.glb', label: 'Room 203 · Classroom', aliases: ['Classroom 203'] },
+        room204: { src: '3D/Floor 2 - yellow/classroom 204.glb', label: 'Room 204 · Classroom', aliases: ['Classroom 204'] },
+        room205: { src: '3D/Floor 2 - yellow/classroom 205.glb', label: 'Room 205 · Classroom', aliases: ['Classroom 205'] },
+        room206: { src: '3D/Floor 2 - yellow/classroom 206.glb', label: 'Room 206 · Classroom', aliases: ['Classroom 206'] },
+        room207: { src: '3D/Floor 2 - yellow/classroom 207.glb', label: 'Room 207 · Classroom', aliases: ['Classroom 207'] },
+        room208: { src: '3D/Floor 2 - yellow/classroom 208.glb', label: 'Room 208 · Classroom', aliases: ['Classroom 208'] },
+        room209: { src: '3D/Floor 2 - yellow/classroom 209.glb', label: 'Room 209 · Classroom', aliases: ['Classroom 209'] },
+        room210: { src: '3D/Floor 2 - yellow/classroom 210.glb', label: 'Room 210 · Classroom', aliases: ['Classroom 210'] },
+        room211: { src: '3D/Floor 2 - yellow/classroom 211.glb', label: 'Room 211 · Classroom', aliases: ['Classroom 211'] },
+        room212: { src: '3D/Floor 2 - yellow/classroom 212.glb', label: 'Room 212 · Classroom', aliases: ['Classroom 212'] },
+        room303: { src: '3D/Floor 3 - red/classroom 303.glb', label: 'Room 303 · Classroom', aliases: ['Classroom 303'] },
+        room305: { src: '3D/Floor 3 - red/computer laboratory(no monitor) room 305.glb', label: 'Room 305 · Computer Laboratory', aliases: ['Computer Laboratory Room 305', 'Computer Laboratory 305', 'Classroom 305'] },
+        room306: { src: '3D/Floor 3 - red/classroom 306.glb', label: 'Room 306 · Classroom', aliases: ['Classroom 306'] },
+        room307: { src: '3D/Floor 3 - red/SSD-SSG office room 307.glb', label: 'Room 307 · SSD-SSG Office', aliases: ['SSD SSG Office', 'SSD-SSG Office', 'Room 307'] },
+        room308: { src: '3D/Floor 3 - red/classroom 308.glb', label: 'Room 308 · Classroom', aliases: ['Classroom 308'] },
+        room308Lab: { src: '3D/Floor 3 - red/computer laboratory room 308.glb', label: 'Room 308 · Computer Laboratory', aliases: ['Computer Laboratory Room 308', 'Computer Laboratory 308', 'Computer Lab 308'] },
+        room309: { src: '3D/Floor 3 - red/classroom 309.glb', label: 'Room 309 · Classroom', aliases: ['Classroom 309'] },
+        room310: { src: '3D/Floor 3 - red/classroom 310.glb', label: 'Room 310 · Classroom', aliases: ['Classroom 310'] },
+        room311: { src: '3D/Floor 3 - red/school publication room 311.glb', label: 'Room 311 · School Publication Office', aliases: ['School Publication Room', 'School Publication Office'] }
     };
 
     let model = null;
@@ -64,8 +84,10 @@
     let minCameraDistance = 2.8;
     let maxCameraDistance = 14;
     let cameraAzimuth = 0;
+    let defaultCameraAzimuth = 0;
     let cameraElevation = 0.1;
     let defaultCameraElevation = cameraElevation;
+    let cameraTarget = modelGroup.position.clone();
     let zoomSlider = null;
     let renderFrame = null;
     let dragPointerId = null;
@@ -79,11 +101,11 @@
     function updateCamera() {
         const horizontalDistance = cameraDistance * Math.cos(cameraElevation);
         camera.position.set(
-            modelGroup.position.x + horizontalDistance * Math.sin(cameraAzimuth),
-            modelGroup.position.y + cameraDistance * Math.sin(cameraElevation),
-            modelGroup.position.z + horizontalDistance * Math.cos(cameraAzimuth)
+            cameraTarget.x + horizontalDistance * Math.sin(cameraAzimuth),
+            cameraTarget.y + cameraDistance * Math.sin(cameraElevation),
+            cameraTarget.z + horizontalDistance * Math.cos(cameraAzimuth)
         );
-        camera.lookAt(modelGroup.position);
+        camera.lookAt(cameraTarget);
     }
 
     function syncZoomSlider() {
@@ -105,19 +127,19 @@
 
     function findRoomModel(room) {
         const query = normalizeRoomName(room);
-        const roomMatch = query.match(/\b(?:room|classroom)\s*#?\s*(\d{3})\b/)
-            || query.match(/\b(\d{3})\b/);
-        if (roomMatch) {
-            const modelKey = `room${Number(roomMatch[1])}`;
-            return models[modelKey] ? modelKey : null;
-        }
-
         const modelKeys = Object.keys(models);
         const exactMatch = modelKeys.find(key => {
             const config = models[key];
             return config.aliases && config.aliases.some(alias => query === normalizeRoomName(alias));
         });
         if (exactMatch) return exactMatch;
+
+        const roomMatch = query.match(/\b(?:room|classroom)\s*#?\s*(\d{3})\b/)
+            || query.match(/\b(\d{3})\b/);
+        if (roomMatch) {
+            const modelKey = `room${Number(roomMatch[1])}`;
+            return models[modelKey] ? modelKey : null;
+        }
 
         return modelKeys.find(key => {
             const config = models[key];
@@ -185,13 +207,25 @@
             model = nextModel;
             modelGroup.add(model);
             activeModel = key;
-            cameraAzimuth = 0;
+            defaultCameraAzimuth = key === 'campus' ? 0 : Math.PI / 2;
+            cameraAzimuth = defaultCameraAzimuth;
 
             const fitDistance = (maxDimension * scale) / (2 * Math.tan((camera.fov * Math.PI) / 360));
-            minCameraDistance = Math.max(0.5, fitDistance * 0.45);
-            maxCameraDistance = Math.max(minCameraDistance * 2, fitDistance * 3.5);
-            defaultCameraDistance = fitDistance * 1.1;
-            defaultCameraElevation = Math.atan2(0.8, defaultCameraDistance);
+            cameraTarget.copy(modelGroup.position);
+            if (key === 'campus') {
+                minCameraDistance = Math.max(0.5, fitDistance * 0.45);
+                maxCameraDistance = Math.max(minCameraDistance * 2, fitDistance * 3.5);
+                defaultCameraDistance = fitDistance * 1.1;
+                defaultCameraElevation = Math.atan2(0.8, defaultCameraDistance);
+            } else {
+                const scaledHeight = size.y * scale;
+                const floorOffset = (box.min.y - center.y) * scale;
+                cameraTarget.y += floorOffset + scaledHeight * 0.38;
+                minCameraDistance = Math.max(0.5, Math.min(size.x, size.z) * scale * 0.05);
+                maxCameraDistance = Math.max(minCameraDistance * 2, fitDistance * 3.5);
+                defaultCameraDistance = Math.max(minCameraDistance * 2, Math.min(size.x, size.z) * scale * 0.28);
+                defaultCameraElevation = 0.25;
+            }
             targetCameraDistance = defaultCameraDistance;
             cameraDistance = defaultCameraDistance;
             cameraElevation = defaultCameraElevation;
@@ -219,7 +253,6 @@
                 if (navigationStatus) navigationStatus.textContent = `No 3D model is available for ${String(room || 'that room')} yet.`;
                 return false;
             }
-
             loadModel(modelKey);
             return true;
         },
@@ -272,7 +305,7 @@
         zoomIn.addEventListener('click', () => setZoom(targetCameraDistance * 0.85));
         zoomOut.addEventListener('click', () => setZoom(targetCameraDistance / 0.85));
         reset.addEventListener('click', () => {
-            cameraAzimuth = 0;
+            cameraAzimuth = defaultCameraAzimuth;
             cameraElevation = defaultCameraElevation;
             setZoom(defaultCameraDistance);
         });
@@ -283,7 +316,7 @@
             loadModel('campus');
             return;
         }
-        cameraAzimuth = 0;
+        cameraAzimuth = defaultCameraAzimuth;
         cameraElevation = defaultCameraElevation;
         setZoom(defaultCameraDistance);
     });

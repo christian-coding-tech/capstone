@@ -200,18 +200,40 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const floors    = ['1st Floor', '2nd Floor', '3rd Floor', '4th Floor', '5th Floor'];
     const destTypes = ['Teacher', 'Room', 'Venue / Place'];
-    const roomOptions = [
-        'Room 101 — Audio Commission Room',
-        'Room 102 — College Faculty Room',
-        'Room 103 — SHS Faculty Room',
-        'Room 104 — Admission Office',
-        'Room 105 — Conference Room',
-        'Room 106 — Finance Room',
-        'Room 107 — School Director Room',
-        'Room 108 — Managing Room',
-        'Room 109 — Guidance Office',
-        'Room 110 — Classroom 110'
-    ];
+    const roomOptionsByFloor = {
+        '1st Floor': [
+            'Room 101 — Audio Commission Room',
+            'Room 102 — College Faculty Room',
+            'Room 103 — SHS Faculty Room',
+            'Room 104 — Admission Office',
+            'Room 105 — Conference Room',
+            'Room 106 — Finance Room',
+            'Room 107 — School Director Room',
+            'Room 108 — Managing Room',
+            'Room 109 — Guidance Office',
+            'Room 110 — Classroom 110'
+        ],
+        '2nd Floor': Array.from({ length: 12 }, (_, index) => `Room ${201 + index} — Classroom`),
+        '3rd Floor': [
+            'Room 303 — Classroom',
+            'Computer Laboratory Room 305',
+            'Room 306 — Classroom',
+            'Room 307 — SSD-SSG Office',
+            'Room 308 — Classroom',
+            'Computer Laboratory Room 308',
+            'Room 309 — Classroom',
+            'Room 310 — Classroom',
+            'Room 311 — School Publication Office'
+        ]
+    };
+    const allRoomOptions = Object.keys(roomOptionsByFloor).reduce((options, floor) => {
+        return options.concat(roomOptionsByFloor[floor]);
+    }, []);
+
+    function getRoomOptions() {
+        const floorOptions = roomOptionsByFloor[navState.floor];
+        return floorOptions && floorOptions.length ? floorOptions : allRoomOptions;
+    }
 
     // ── Nav helpers ──
     function navAppendMsg(text, sender) {
@@ -342,6 +364,15 @@ document.addEventListener('DOMContentLoaded', () => {
     async function handleFloor(floor) {
         navClearReplies();
         navState.floor = floor;
+        if (navState.destination === 'Room') {
+            navState.step = 'details';
+            await navBotSay(`Which room would you like to find on the ${floor}?`, 800);
+            navShowReplies(getRoomOptions(), handleDetails);
+            navInput.disabled = false;
+            navInput.focus();
+            return;
+        }
+
         navState.step  = 'destination';
         await navBotSay(`You're on the <strong>${floor}</strong>. What are you looking for?`, 800);
         navShowReplies(destTypes, handleDestType);
@@ -352,24 +383,35 @@ document.addEventListener('DOMContentLoaded', () => {
         navState.destination = type;
         navState.step        = 'details';
 
+        if (type === 'Room' && !navState.floor) {
+            navState.step = 'floor';
+            await navBotSay('Which floor would you like to browse? Room models are available on Floors 1–3.', 800);
+            navShowReplies(Object.keys(roomOptionsByFloor), handleFloor);
+            navInput.disabled = false;
+            navInput.focus();
+            return;
+        }
+
         const prompts = {
             'Teacher':       'Which teacher are you looking for? Type their name.',
-            'Room':          'Which room are you looking for? Choose a Floor 1 room from the suggestions. Other floors are unavailable for now.',
+            'Room':          navState.floor && !roomOptionsByFloor[navState.floor]
+                ? `I don't have named 3D room models for the ${navState.floor} yet. Choose an available room model from Floors 1–3.`
+                : 'Which room are you looking for? Choose a room with an available 3D model.',
             'Venue / Place': 'Which venue or place? (e.g. Library, Admin Lounge, Cafeteria)'
         };
 
         await navBotSay(prompts[type], 800);
         navInput.disabled = false;
         navInput.focus();
-        if (type === 'Room') navShowReplies(roomOptions, handleDetails);
+        if (type === 'Room') navShowReplies(getRoomOptions(), handleDetails);
     }
 
     async function handleDetails(details) {
         if (navState.destination === 'Room'
             && (!window.CampusModelViewer || !window.CampusModelViewer.isRoomAvailable(details))) {
             navState.step = 'details';
-            await navBotSay('That room is unavailable in the campus 3D guide for now. Please choose one of the available Floor 1 rooms.', 400);
-            navShowReplies(roomOptions, handleDetails);
+            await navBotSay('That room does not have a model in the campus 3D guide yet. Choose a room with an available model.', 400);
+            navShowReplies(getRoomOptions(), handleDetails);
             navInput.disabled = false;
             navInput.focus();
             return;
@@ -403,7 +445,7 @@ document.addEventListener('DOMContentLoaded', () => {
             navState.step = 'details';
             await navBotSay(hasRoomModel
                 ? `I'm loading the 3D model for ${details} in the campus preview.`
-                : `I couldn't find a 3D model file for ${details}, but I can still show you the route.`, 500);
+                : `I couldn't load a 3D model for ${details}, but I can still show you the route.`, 500);
             navShowReplies(['Find another room', 'Back to campus model'], async option => {
                 if (option === 'Back to campus model') {
                     navPanel.style.display = 'none';
@@ -416,10 +458,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     floor: context.floor,
                     destination: 'Room'
                 };
-                await navBotSay('Which room would you like to find? Choose one of the available Floor 1 rooms.', 400);
+                await navBotSay('Which room would you like to find? Choose a room with an available 3D model.', 400);
                 navInput.disabled = false;
                 navInput.focus();
-                navShowReplies(roomOptions, handleDetails);
+                navShowReplies(getRoomOptions(), handleDetails);
             });
             navInput.disabled = false;
             return;
