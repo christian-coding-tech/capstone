@@ -8,6 +8,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let shownDate = new Date();
     let events = [];
     let selectedDate = '';
+    let loadingMonth = false;
+    let hasLoadedMonth = false;
     const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 
     function showEvents(date) {
@@ -43,14 +45,23 @@ document.addEventListener('DOMContentLoaded', () => {
         calendar.querySelectorAll('[data-date]').forEach(button => button.addEventListener('click', () => showEvents(button.dataset.date)));
     }
 
-    async function loadMonth() {
-        calendar.innerHTML = '<p class="public-calendar-loading">Loading calendar…</p>';
+    async function loadMonth(quiet = false) {
+        if (loadingMonth) return;
+        loadingMonth = true;
+        const requestMonth = shownDate.getMonth();
+        const requestYear = shownDate.getFullYear();
+        if (!quiet) calendar.innerHTML = '<p class="public-calendar-loading">Loading calendar…</p>';
         try {
-            const response = await fetch(`auth/public_events.php?month=${shownDate.getMonth() + 1}&year=${shownDate.getFullYear()}`);
+            const response = await fetch(`auth/public_events.php?month=${requestMonth + 1}&year=${requestYear}`, { cache: 'no-store' });
             const data = await response.json();
             if (!response.ok || !data.success) throw new Error('Calendar unavailable.');
-            events = data.data;
-            drawCalendar();
+            if (requestMonth !== shownDate.getMonth() || requestYear !== shownDate.getFullYear()) return;
+            const changed = !hasLoadedMonth || JSON.stringify(events) !== JSON.stringify(data.data);
+            if (changed) {
+                events = data.data;
+                hasLoadedMonth = true;
+                drawCalendar();
+            }
             if (!selectedDate || !selectedDate.startsWith(`${shownDate.getFullYear()}-${String(shownDate.getMonth() + 1).padStart(2, '0')}`)) {
                 const today = new Date();
                 selectedDate = today.getFullYear() === shownDate.getFullYear() && today.getMonth() === shownDate.getMonth()
@@ -59,12 +70,23 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             if (selectedDate) showEvents(selectedDate);
             else eventList.innerHTML = '<p>Select a date to see its events.</p>';
-        } catch {
-            calendar.innerHTML = '<p class="public-calendar-loading">Could not load campus events.</p>';
+        } catch (error) {
+            if (!quiet) calendar.innerHTML = '<p class="public-calendar-loading">Could not load campus events.</p>';
+            else console.error('Unable to refresh campus events:', error);
+        } finally {
+            loadingMonth = false;
         }
     }
 
     document.getElementById('publicCalPrev').addEventListener('click', () => { shownDate.setMonth(shownDate.getMonth() - 1); loadMonth(); });
     document.getElementById('publicCalNext').addEventListener('click', () => { shownDate.setMonth(shownDate.getMonth() + 1); loadMonth(); });
     loadMonth();
+    window.setInterval(() => {
+        if (!document.hidden && (!window.CampusRealtime || !window.CampusRealtime.connected)) loadMonth(true);
+    }, 10000);
+    document.addEventListener('campus:realtime-update', () => loadMonth(true));
+    document.addEventListener('campus:realtime-connected', () => loadMonth(true));
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) loadMonth(true);
+    });
 });

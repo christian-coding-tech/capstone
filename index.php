@@ -261,6 +261,8 @@
     <script src="js/action-loading.js"></script>
     <script src="js/page-transition.js"></script>
     <script src="js/login.js?v=<?= filemtime(__DIR__ . '/js/login.js') ?>"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.3/dist/mqtt.min.js"></script>
+    <script src="js/mqtt-realtime.js?v=<?= filemtime(__DIR__ . '/js/mqtt-realtime.js') ?>"></script>
     <script src="js/events-calendar.js?v=<?= filemtime(__DIR__ . '/js/events-calendar.js') ?>"></script>
 </body>
 </html>

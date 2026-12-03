@@ -19,6 +19,7 @@ set_exception_handler(static function (Throwable $error): void {
 session_start();
 require_once '../db/connection.php';
 require_once 'student_proposal_helpers.php';
+require_once 'mqtt_helper.php';
 
 $role = $_SESSION['role'] ?? '';
 $userId = (int) ($_SESSION['user_id'] ?? 0);
@@ -28,10 +29,12 @@ if (!$userId || !in_array($role, ['student', 'teacher', 'admin'], true)) {
     exit;
 }
 
-function proposalResponse(bool $success, string $message, int $status = 200): void
+function proposalResponse(bool $success, string $message, int $status = 200, ?string $warning = null): void
 {
     http_response_code($status);
-    echo json_encode(['success' => $success, 'message' => $message]);
+    $response = ['success' => $success, 'message' => $message];
+    if ($warning !== null) $response['warning'] = $warning;
+    echo json_encode($response);
     exit;
 }
 
@@ -139,7 +142,13 @@ if ($role === 'student' && $action === 'submit') {
         $proposalId = (int) $pdo->lastInsertId();
         notifyStudentProposal($pdo, $reviewerId, $proposalId, 'proposal_received', 'A student submitted "' . $eventName . '" for your review.');
         $pdo->commit();
-        proposalResponse(true, 'Proposal submitted to ' . $reviewer['full_name'] . ' for review.');
+        $published = publishCampusUpdate();
+        proposalResponse(
+            true,
+            'Proposal submitted to ' . $reviewer['full_name'] . ' for review.',
+            200,
+            $published ? null : 'The MQTT update could not be sent; other pages will use periodic refresh.'
+        );
     } catch (Throwable $error) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         if ($proposalPdf && is_file('../uploads/proposals/' . $proposalPdf)) {
@@ -183,7 +192,13 @@ if ($role === 'teacher' && in_array($action, ['forward', 'reject'], true)) {
             notifyStudentProposal($pdo, (int) $proposal['student_id'], $proposalId, 'proposal_rejected', 'Your proposal was rejected by the reviewing teacher: ' . $reason);
         }
         $pdo->commit();
-        proposalResponse(true, $action === 'forward' ? 'Proposal sent to the administrator.' : 'Proposal rejected.');
+        $published = publishCampusUpdate();
+        proposalResponse(
+            true,
+            $action === 'forward' ? 'Proposal sent to the administrator.' : 'Proposal rejected.',
+            200,
+            $published ? null : 'The MQTT update could not be sent; other pages will use periodic refresh.'
+        );
     } catch (Throwable $error) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         error_log('Student proposal review failed: ' . $error->getMessage());
@@ -251,7 +266,13 @@ if ($role === 'admin' && in_array($action, ['approve', 'reject'], true)) {
             notifyStudentProposal($pdo, (int) $proposal['student_id'], $proposalId, 'proposal_rejected', 'Your proposal was rejected by the administrator: ' . $reason);
         }
         $pdo->commit();
-        proposalResponse(true, $action === 'approve' ? 'Proposal approved and reservation confirmed.' : 'Proposal rejected.');
+        $published = publishCampusUpdate();
+        proposalResponse(
+            true,
+            $action === 'approve' ? 'Proposal approved and reservation confirmed.' : 'Proposal rejected.',
+            200,
+            $published ? null : 'The MQTT update could not be sent; other pages will use periodic refresh.'
+        );
     } catch (Throwable $error) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         error_log('Student proposal administration failed: ' . $error->getMessage());

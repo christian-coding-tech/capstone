@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function loadProposals() {
         try {
-            const response = await fetch('auth/student_proposals.php?action=list');
+            const response = await fetch('auth/student_proposals.php?action=list', { cache: 'no-store' });
             const data = await readJson(response);
             if (!response.ok || !data.success) throw new Error(data.message || 'Could not load proposals.');
             render(data.data);
@@ -128,6 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!response.ok || !data.success) throw new Error(data.message || 'The proposal could not be submitted.');
             closeModal();
             await loadProposals();
+            if (data.warning) window.CampusRealtime.notify(data.warning);
         } catch (submitError) {
             error.textContent = submitError.message;
             error.classList.add('visible');
@@ -141,4 +142,12 @@ document.addEventListener('DOMContentLoaded', () => {
         list.innerHTML = `<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>${escapeHtml(loadError.message)}</span></div>`;
     });
     loadProposals();
+    document.addEventListener('campus:realtime-update', loadProposals);
+    document.addEventListener('campus:realtime-connected', loadProposals);
+    window.setInterval(() => {
+        if (!document.hidden && (!window.CampusRealtime || !window.CampusRealtime.connected)) loadProposals();
+    }, 10000);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) loadProposals();
+    });
 });

@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ── Badge Counts ──
     async function loadBadges() {
         try {
-            const res  = await fetch('auth/get_badge_counts.php');
+            const res  = await fetch('auth/get_badge_counts.php', { cache: 'no-store' });
             const data = await res.json();
             if (!data.success) return;
             const counts = data.counts;
@@ -81,10 +81,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ── Reservation cache ──
     let reservationCache = {};
+    let loadingReservations = false;
+    let lastReservationData = null;
 
     // ── Load Reservations ──
-    async function loadReservations() {
-        tabContent.innerHTML = `
+    async function loadReservations(quiet = false) {
+        if (loadingReservations) return;
+        loadingReservations = true;
+        if (!quiet) tabContent.innerHTML = `
             <div class="loading-state">
                 <i class="fa-solid fa-spinner fa-spin"></i>
                 <span>Loading...</span>
@@ -93,35 +97,43 @@ document.addEventListener('DOMContentLoaded', () => {
         let url = `auth/get_reservations.php?status=${activeTab}`;
         if (dateFrom) url += `&date_from=${dateFrom}`;
         if (dateTo)   url += `&date_to=${dateTo}`;
+        const requestTab = activeTab;
 
         try {
-            const res  = await fetch(url);
+            const res  = await fetch(url, { cache: 'no-store' });
             const text = await res.text();
             let data;
             try {
                 data = JSON.parse(text);
             } catch {
-                tabContent.innerHTML = `<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>Server error: ${text.substring(0, 100)}</span></div>`;
-                return;
+                throw new Error(`Server error: ${text.substring(0, 100)}`);
             }
 
-            if (!data.success) {
-                tabContent.innerHTML = `<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>Failed to load requests.</span></div>`;
-                return;
-            }
+            if (!res.ok || !data.success) throw new Error(data.message || 'Failed to load requests.');
+            if (activeTab !== requestTab) return;
 
             if (data.data.length === 0) {
+                reservationCache = {};
                 const labels = { pending: 'No pending requests', approved: 'No approved requests', rejected: 'No rejected requests' };
-                tabContent.innerHTML = `<div class="empty-state"><i class="fa-solid fa-inbox"></i><span>${labels[activeTab]}</span></div>`;
+                if (!quiet || JSON.stringify(lastReservationData) !== JSON.stringify(data.data)) {
+                    tabContent.innerHTML = `<div class="empty-state"><i class="fa-solid fa-inbox"></i><span>${labels[activeTab]}</span></div>`;
+                    lastReservationData = data.data;
+                }
                 return;
             }
 
             reservationCache = {};
             data.data.forEach(r => { reservationCache[r.id] = r; });
-            tabContent.innerHTML = data.data.map(r => buildCard(r)).join('');
+            if (!quiet || JSON.stringify(lastReservationData) !== JSON.stringify(data.data)) {
+                tabContent.innerHTML = data.data.map(r => buildCard(r)).join('');
+                lastReservationData = data.data;
+            }
 
         } catch (err) {
-            tabContent.innerHTML = `<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>Something went wrong: ${err.message}</span></div>`;
+            if (!quiet) tabContent.innerHTML = `<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>Something went wrong: ${err.message}</span></div>`;
+            else console.error('Unable to refresh teacher reservations:', err);
+        } finally {
+            loadingReservations = false;
         }
     }
 
@@ -200,7 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
             '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
         }[char]));
         try {
-            const response = await fetch('auth/student_proposals.php?action=list');
+            const response = await fetch('auth/student_proposals.php?action=list', { cache: 'no-store' });
             const data = await response.json();
             if (!response.ok || !data.success) throw new Error(data.message || 'Could not load student proposals.');
             if (!data.data.length) {
@@ -256,6 +268,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = await response.json();
             if (!response.ok || !data.success) throw new Error(data.message || 'Could not update proposal.');
             await loadStudentProposals();
+            if (data.warning) window.CampusRealtime.notify(data.warning);
         } catch (error) {
             window.alert(error.message);
             button.disabled = false;
@@ -383,7 +396,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             if (data.success) {
-                reservSuccess.textContent = 'Request submitted successfully!';
+                reservSuccess.textContent = data.warning ? `${data.message} ${data.warning}` : data.message;
                 reservSuccess.classList.add('visible');
                 reservForm.reset();
                 fileLabel.textContent = 'Click to upload or drag & drop';
@@ -578,4 +591,30 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
         loadReservations();
     }
+    window.setInterval(() => {
+        if (!window.CampusRealtime || !window.CampusRealtime.connected) {
+            if (!document.hidden && ['pending', 'approved', 'rejected'].includes(activeTab)) {
+                loadReservations(true);
+                loadBadges();
+            } else if (!document.hidden && activeTab === 'student-proposals') {
+                loadStudentProposals();
+                loadBadges();
+            } else if (!document.hidden && activeTab === 'hosted-events') {
+                EventTools.renderEvents(tabContent);
+                loadBadges();
+            }
+        }
+    }, 10000);
+    const refreshActiveView = () => {
+        if (document.hidden) return;
+        if (['pending', 'approved', 'rejected'].includes(activeTab)) loadReservations(true);
+        else if (activeTab === 'student-proposals') loadStudentProposals();
+        else if (activeTab === 'hosted-events') EventTools.renderEvents(tabContent);
+        loadBadges();
+    };
+    document.addEventListener('campus:realtime-update', refreshActiveView);
+    document.addEventListener('campus:realtime-connected', refreshActiveView);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) refreshActiveView();
+    });
 });

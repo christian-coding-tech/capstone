@@ -134,7 +134,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ── Badges ──
     async function loadBadges() {
         try {
-            const res  = await fetch('auth/get_admin_badge_counts.php');
+            const res  = await fetch('auth/get_admin_badge_counts.php', { cache: 'no-store' });
             const data = await res.json();
             if (!data.success) return;
             ['pending', 'approved', 'rejected', 'feedback', 'student-proposals'].forEach(k => {
@@ -202,26 +202,44 @@ document.addEventListener('DOMContentLoaded', () => {
         (routes[activeTab] || loadReservations)();
     }
     // ── Reservation cache for view modal ──
-        let reservationCache = {};
+    let reservationCache = {};
+    let loadingReservations = false;
+    let lastReservationData = null;
         
     // ── Reservations ──
-    async function loadReservations() {
-        tabContent.innerHTML = loadingHtml();
+    async function loadReservations(quiet = false) {
+        if (loadingReservations) return;
+        loadingReservations = true;
+        if (!quiet) tabContent.innerHTML = loadingHtml();
+        const requestTab = activeTab;
         let url = `auth/get_all_reservations.php?status=${activeTab}`;
         if (dateFrom) url += `&date_from=${dateFrom}`;
         if (dateTo)   url += `&date_to=${dateTo}`;
         try {
-            const res  = await fetch(url);
+            const res  = await fetch(url, { cache: 'no-store' });
             const data = await res.json();
+            if (!res.ok || !data.success) throw new Error(data.message || 'Could not load reservations.');
+            if (activeTab !== requestTab) return;
             if (!data.success || data.data.length === 0) {
-                tabContent.innerHTML = emptyHtml('No reservations found.');
+                if (!quiet || JSON.stringify(lastReservationData) !== JSON.stringify(data.data)) {
+                    lastReservationData = data.data;
+                    tabContent.innerHTML = emptyHtml('No reservations found.');
+                }
                 return;
             }
 
             reservationCache = {};
             data.data.forEach(r => { reservationCache[r.id] = r; });
-            tabContent.innerHTML = data.data.map(buildReservationCard).join('');
-        } catch { tabContent.innerHTML = errorHtml(); }
+            if (!quiet || JSON.stringify(lastReservationData) !== JSON.stringify(data.data)) {
+                tabContent.innerHTML = data.data.map(buildReservationCard).join('');
+                lastReservationData = data.data;
+            }
+        } catch (error) {
+            if (!quiet) tabContent.innerHTML = errorHtml();
+            else console.error('Unable to refresh admin reservations:', error);
+        } finally {
+            loadingReservations = false;
+        }
     }
 
     async function loadStudentProposals() {
@@ -230,7 +248,7 @@ document.addEventListener('DOMContentLoaded', () => {
             '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
         }[char]));
         try {
-            const response = await fetch('auth/student_proposals.php?action=list');
+            const response = await fetch('auth/student_proposals.php?action=list', { cache: 'no-store' });
             const data = await response.json();
             if (!response.ok || !data.success) throw new Error(data.message || 'Could not load student proposals.');
             if (!data.data.length) {
@@ -291,6 +309,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!response.ok || !result.success) throw new Error(result.message || 'Could not update proposal.');
             loadStudentProposals();
             loadBadges();
+            if (result.warning) window.CampusRealtime.notify(result.warning);
         } catch (error) {
             window.alert(error.message);
             button.disabled = false;
@@ -365,7 +384,11 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const res  = await fetch('auth/update_reservation.php', { method: 'POST', body: fd });
             const data = await res.json();
-            if (data.success) { loadContent(); loadBadges(); }
+            if (data.success) {
+                loadContent();
+                loadBadges();
+                if (data.warning) window.CampusRealtime.notify(data.warning);
+            }
             else alert(data.message);
         } catch { alert('Something went wrong.'); }
     };
@@ -393,7 +416,12 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const res  = await fetch('auth/update_reservation.php', { method: 'POST', body: fd });
             const data = await res.json();
-            if (data.success) { closeModal(rejectModal); loadContent(); loadBadges(); }
+            if (data.success) {
+                closeModal(rejectModal);
+                loadContent();
+                loadBadges();
+                if (data.warning) window.CampusRealtime.notify(data.warning);
+            }
             else { rejectError.textContent = data.message; rejectError.classList.add('visible'); }
         } catch { rejectError.textContent = 'Something went wrong.'; rejectError.classList.add('visible'); }
         finally { rejectSubmit.disabled = false; rejectSubmit.querySelector('span').textContent = 'Confirm Rejection'; }
@@ -924,16 +952,31 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ── Schedule ──
-    async function loadSchedule() {
-        tabContent.innerHTML = loadingHtml();
+    let loadingSchedule = false;
+    async function loadSchedule(quiet = false) {
+        if (loadingSchedule) return;
+        loadingSchedule = true;
+        if (!quiet) tabContent.innerHTML = loadingHtml();
+        const requestMonth = calMonth;
+        const requestYear = calYear;
+        const requestSearch = calSearch;
         let url = `auth/get_schedule_reservations.php?month=${calMonth}&year=${calYear}`;
         if (calSearch) url += `&search=${encodeURIComponent(calSearch)}`;
         try {
-            const res  = await fetch(url);
+            const res  = await fetch(url, { cache: 'no-store' });
             const data = await res.json();
-            calData = data.data || [];
-            renderCalendar();
-        } catch { tabContent.innerHTML = errorHtml(); }
+            if (!res.ok || !data.success) throw new Error(data.message || 'Could not load the schedule.');
+            if (activeTab !== 'schedule' || calMonth !== requestMonth || calYear !== requestYear || calSearch !== requestSearch) return;
+            if (!quiet || JSON.stringify(calData) !== JSON.stringify(data.data) || !tabContent.querySelector('.schedule-toolbar')) {
+                calData = data.data;
+                renderCalendar();
+            }
+        } catch (error) {
+            if (!quiet) tabContent.innerHTML = errorHtml();
+            else console.error('Unable to refresh admin schedule:', error);
+        } finally {
+            loadingSchedule = false;
+        }
     }
 
     function renderCalendar() {
@@ -1121,4 +1164,18 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
         loadContent();
     }
+    const refreshActiveView = () => {
+        if (document.hidden) return;
+        if (activeTab === 'schedule') loadSchedule(true);
+        else if (['pending', 'approved', 'rejected'].includes(activeTab)) loadReservations(true);
+        else if (activeTab === 'student-proposals') loadStudentProposals();
+        else if (activeTab === 'events') EventTools.renderEvents(tabContent);
+        loadBadges();
+    };
+    window.setInterval(() => {
+        if (!window.CampusRealtime || !window.CampusRealtime.connected) refreshActiveView();
+    }, 10000);
+    document.addEventListener('campus:realtime-update', refreshActiveView);
+    document.addEventListener('campus:realtime-connected', refreshActiveView);
+    document.addEventListener('visibilitychange', refreshActiveView);
 });

@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once '../db/connection.php';
+require_once 'mqtt_helper.php';
 header('Content-Type: application/json');
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
@@ -56,6 +57,11 @@ if ($action === 'approved') {
     $stmt->execute([$rejection_reason, $reservation_id]);
 }
 
-echo json_encode(['success' => true, 'message' => 'Reservation ' . $action . ' successfully.']);
+$published = publishCampusUpdate();
+echo json_encode([
+    'success' => true,
+    'message' => 'Reservation ' . $action . ' successfully.',
+    'warning' => $published ? null : 'The MQTT update could not be sent; other pages will use periodic refresh.'
+]);
 exit;
 ?>

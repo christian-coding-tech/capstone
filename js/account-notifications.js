@@ -7,6 +7,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }[char]));
     let isOpen = false;
     let lastData = { unread: 0, data: [] };
+    let refreshing = false;
+    let hasLoaded = false;
 
     root.innerHTML = `<button type="button" class="notification-bell" aria-label="Open notifications" aria-expanded="false">
         <i class="fa-regular fa-bell"></i><span class="notification-count" hidden></span>
@@ -35,14 +37,23 @@ document.addEventListener('DOMContentLoaded', () => {
         </a>`).join('');
     }
 
-    async function refresh() {
+    async function refresh(quiet = false) {
+        if (refreshing) return;
+        refreshing = true;
         try {
-            const response = await fetch('auth/event_notifications.php', { headers: { Accept: 'application/json' } });
+            const response = await fetch('auth/event_notifications.php', { cache: 'no-store', headers: { Accept: 'application/json' } });
             const data = await response.json();
             if (!response.ok || !data.success) throw new Error(data.message || 'Could not load notifications.');
-            render(data);
+            if (!hasLoaded || JSON.stringify(lastData) !== JSON.stringify(data)) {
+                lastData = data;
+                hasLoaded = true;
+                render(data);
+            }
         } catch (error) {
-            list.innerHTML = `<div class="notification-empty"><i class="fa-solid fa-triangle-exclamation"></i><span>${escapeHtml(error.message)}</span></div>`;
+            if (!quiet) list.innerHTML = `<div class="notification-empty"><i class="fa-solid fa-triangle-exclamation"></i><span>${escapeHtml(error.message)}</span></div>`;
+            else console.error('Unable to refresh notifications:', error);
+        } finally {
+            refreshing = false;
         }
     }
 
@@ -87,5 +98,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     refresh();
-    window.setInterval(refresh, 60000);
+    window.setInterval(() => {
+        if (!document.hidden && (!window.CampusRealtime || !window.CampusRealtime.connected)) refresh(true);
+    }, 10000);
+    document.addEventListener('campus:realtime-update', () => refresh(true));
+    document.addEventListener('campus:realtime-connected', () => refresh(true));
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) refresh(true);
+    });
 });

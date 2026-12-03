@@ -207,7 +207,7 @@
             model = nextModel;
             modelGroup.add(model);
             activeModel = key;
-            defaultCameraAzimuth = key === 'campus' ? 0 : Math.PI / 2;
+            defaultCameraAzimuth = key === 'campus' ? 0 : Math.PI / 5;
             cameraAzimuth = defaultCameraAzimuth;
 
             const fitDistance = (maxDimension * scale) / (2 * Math.tan((camera.fov * Math.PI) / 360));

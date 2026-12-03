@@ -245,6 +245,8 @@ $teacher_name = $_SESSION['user_name'];
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script src="js/event-tools.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.3/dist/mqtt.min.js"></script>
+    <script src="js/mqtt-realtime.js"></script>
     <script src="js/account-notifications.js"></script>
     <div class="action-loader" id="actionLoader" role="status" aria-live="polite" aria-hidden="true">
         <div class="action-loader-card">

@@ -207,7 +207,7 @@
 
     async function openAvailableScanner(host) {
         try {
-            const response = await fetch('auth/hosted_events.php');
+            const response = await fetch('auth/hosted_events.php', { cache: 'no-store' });
             const data = await response.json();
             if (!response.ok || !data.success) throw new Error(data.message || 'Unable to load scannable events.');
 
@@ -283,7 +283,7 @@
     async function renderEvents(container) {
         container.innerHTML = '<div class="loading-state"><i class="fa-solid fa-spinner fa-spin"></i><span>Loading event history…</span></div>';
         try {
-            const response = await fetch('auth/hosted_events.php');
+            const response = await fetch('auth/hosted_events.php', { cache: 'no-store' });
             const data = await response.json();
             if (!response.ok || !data.success) throw new Error(data.message || 'Unable to load events.');
 

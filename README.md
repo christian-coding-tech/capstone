@@ -76,6 +76,60 @@ aclc_campus.sql        Database schema with retained account and venue records
 - QR image generation and camera scanning use browser-loaded QR libraries; camera scanning requires HTTPS (or localhost) and camera permission. Campus assistant chatbots use local venue and reservation data when the optional Gemini API key is not configured.
 - A dedicated loading indicator appears only while signing in or out; regular page navigation does not show a system-wide blocking loader.
 
+### Mosquitto reservation updates
+
+Reservation and proposal changes publish a generic MQTT signal. Connected dashboards use it to reload the current schedule, reservation list, and account notifications, and show an in-page notice. The message contains no reservation or user details. If MQTT is disconnected, the dashboards fall back to periodic refresh.
+
+1. Install Mosquitto 2.x on the XAMPP computer. PHP must be allowed to run `proc_open`, and `mosquitto_pub` must be installed.
+2. Create `C:\ProgramData\mosquitto` if it does not exist. Create a dedicated publisher account and password file from an elevated terminal (run `mosquitto_passwd.exe` from its install folder or use its full path):
+
+   ```text
+   mosquitto_passwd -c C:\ProgramData\mosquitto\passwords campus-publisher
+   ```
+
+   Enter the password when prompted; do not put it in this repository.
+3. Create `C:\ProgramData\mosquitto\aclfile` with these rules:
+
+   ```text
+   topic read campus/reservations/changed
+   user campus-publisher
+   topic write campus/reservations/changed
+   ```
+
+   Anonymous browser clients can only read the update topic; the publisher account can only write to it.
+4. Add these listener settings to the Mosquitto configuration (update file paths if Mosquitto is installed elsewhere):
+
+   ```text
+   per_listener_settings true
+   listener 1883 127.0.0.1
+   protocol mqtt
+   allow_anonymous false
+   password_file C:\ProgramData\mosquitto\passwords
+   acl_file C:\ProgramData\mosquitto\aclfile
+
+   listener 9001 0.0.0.0
+   protocol websockets
+   allow_anonymous true
+   acl_file C:\ProgramData\mosquitto\aclfile
+   ```
+
+   Keep port 1883 loopback-only. For users on other computers, allow port 9001 only from the campus network in the firewall and set the WebSocket URL below to the XAMPP computer's LAN address. For an HTTPS website, configure TLS and use `wss://`; do not expose an unencrypted WebSocket listener to the public internet.
+5. Set these as Windows system environment variables so the Apache service can read them, then restart Mosquitto and Apache:
+
+   ```text
+   MQTT_WS_URL=ws://localhost:9001
+   MQTT_HOST=127.0.0.1
+   MQTT_PORT=1883
+   MQTT_USERNAME=campus-publisher
+   MQTT_PASSWORD=<the password entered above>
+   MQTT_PUBLISHER_BIN=C:\Program Files\mosquitto\mosquitto_pub.exe
+   MQTT_TOPIC=campus/reservations/changed
+   ```
+
+   Keep the password in the machine's environment configuration, never in PHP or JavaScript files. The browser receives only the WebSocket URL and topic; no publish credentials are sent to it. The browser MQTT.js client is loaded from jsDelivr, so clients need access to that CDN.
+
+Without these settings, reservation changes still save to the database, but other pages use the periodic refresh fallback instead of MQTT. The submitting user is warned if a publish fails. Check the Apache error log if the publisher cannot reach Mosquitto.
+
 Do not copy SQL statements into the database without reviewing them first. The SQL dump contains schema definitions, retained user accounts, and campus venue records; activity tables start empty.
 
 ## Configuration and Secrets

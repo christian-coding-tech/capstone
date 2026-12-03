@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once '../db/connection.php';
+require_once 'mqtt_helper.php';
 header('Content-Type: application/json');
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
@@ -107,6 +108,11 @@ $stmt = $pdo->prepare("
 ");
 $stmt->execute([$teacher_id, $venue_id, $full_event, $target_course ?: null, $target_department ?: null, $date_of_use, $time_start, $time_end, $proposal_pdf]);
 
-echo json_encode(['success' => true, 'message' => 'Reservation request submitted successfully.']);
+$published = publishCampusUpdate();
+echo json_encode([
+    'success' => true,
+    'message' => 'Reservation request submitted successfully.',
+    'warning' => $published ? null : 'The MQTT update could not be sent; other pages will use periodic refresh.'
+]);
 exit;
 ?>

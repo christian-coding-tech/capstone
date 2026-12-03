@@ -3,6 +3,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const tabs = [...document.querySelectorAll('[data-history]')];
     let events = [];
     let activeHistory = 'upcoming';
+    let loadingEvents = false;
+    let hasLoadedEvents = false;
     const qrImageSize = 1024;
 
     const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -83,16 +85,24 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    async function loadEvents() {
-        content.innerHTML = '<div class="loading-state"><i class="fa-solid fa-spinner fa-spin"></i><span>Loading your event history…</span></div>';
+    async function loadEvents(quiet = false) {
+        if (loadingEvents) return;
+        loadingEvents = true;
+        if (!quiet) content.innerHTML = '<div class="loading-state"><i class="fa-solid fa-spinner fa-spin"></i><span>Loading your event history…</span></div>';
         try {
-            const response = await fetch('auth/event_history.php');
+            const response = await fetch('auth/event_history.php', { cache: 'no-store' });
             const data = await response.json();
             if (!response.ok || !data.success) throw new Error(data.message || 'Unable to load events.');
-            events = data.data;
-            render();
+            if (!hasLoadedEvents || JSON.stringify(events) !== JSON.stringify(data.data)) {
+                events = data.data;
+                hasLoadedEvents = true;
+                render();
+            }
         } catch (error) {
-            content.innerHTML = `<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>${escapeHtml(error.message)}</span></div>`;
+            if (!quiet) content.innerHTML = `<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>${escapeHtml(error.message)}</span></div>`;
+            else console.error('Unable to refresh event history:', error);
+        } finally {
+            loadingEvents = false;
         }
     }
 
@@ -247,4 +257,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     loadEvents();
+    window.setInterval(() => {
+        if (!document.hidden && (!window.CampusRealtime || !window.CampusRealtime.connected)) loadEvents(true);
+    }, 10000);
+    document.addEventListener('campus:realtime-update', () => loadEvents(true));
+    document.addEventListener('campus:realtime-connected', () => loadEvents(true));
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) loadEvents(true);
+    });
 });
