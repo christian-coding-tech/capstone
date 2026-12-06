@@ -98,9 +98,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     refresh();
-    window.setInterval(() => {
-        if (!document.hidden && (!window.CampusRealtime || !window.CampusRealtime.connected)) refresh(true);
-    }, 10000);
     document.addEventListener('campus:realtime-update', () => refresh(true));
     document.addEventListener('campus:realtime-connected', () => refresh(true));
     document.addEventListener('visibilitychange', () => {

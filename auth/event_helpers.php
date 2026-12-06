@@ -1,17 +1,33 @@
 <?php
 function ensureUserQrCode(PDO $pdo, int $userId): string
 {
-    $insert = $pdo->prepare('INSERT IGNORE INTO user_qr_codes (user_id, qr_token) VALUES (?, ?)');
-    $insert->execute([$userId, bin2hex(random_bytes(32))]);
-
     $query = $pdo->prepare('SELECT qr_token FROM user_qr_codes WHERE user_id = ?');
     $query->execute([$userId]);
     $token = $query->fetchColumn();
-    if (!$token) {
-        throw new RuntimeException('Unable to create the account QR code.');
+    if ($token !== false) {
+        return (string) $token;
     }
 
-    return $token;
+    $insert = $pdo->prepare('INSERT INTO user_qr_codes (user_id, qr_token) VALUES (?, ?)');
+    for ($attempt = 0; $attempt < 5; $attempt++) {
+        $token = bin2hex(random_bytes(32));
+        try {
+            $insert->execute([$userId, $token]);
+            return $token;
+        } catch (PDOException $error) {
+            if (($error->errorInfo[0] ?? (string) $error->getCode()) !== '23000') {
+                throw $error;
+            }
+
+            $query->execute([$userId]);
+            $existingToken = $query->fetchColumn();
+            if ($existingToken !== false) {
+                return (string) $existingToken;
+            }
+        }
+    }
+
+    throw new RuntimeException('Unable to create a unique account QR code after several attempts.');
 }
 
 function seedEventAttendees(PDO $pdo, ?int $reservationId = null): void

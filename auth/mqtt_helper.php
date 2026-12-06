@@ -2,24 +2,17 @@
 
 function publishCampusUpdate(): bool
 {
-    $wsUrl = getenv('MQTT_WS_URL');
     $username = getenv('MQTT_USERNAME');
     $password = getenv('MQTT_PASSWORD');
     $topic = getenv('MQTT_TOPIC') ?: 'campus/reservations/changed';
     $host = getenv('MQTT_HOST') ?: '127.0.0.1';
     $port = getenv('MQTT_PORT') ?: '1883';
     $publisher = getenv('MQTT_PUBLISHER_BIN') ?: 'mosquitto_pub';
-    $parsedWsUrl = $wsUrl === false ? false : parse_url($wsUrl);
 
-    if ($wsUrl === false || $wsUrl === '' || !$parsedWsUrl
-        || !in_array($parsedWsUrl['scheme'] ?? '', ['ws', 'wss'], true)
-        || empty($parsedWsUrl['host']) || isset($parsedWsUrl['user']) || isset($parsedWsUrl['pass'])
-        || isset($parsedWsUrl['query']) || isset($parsedWsUrl['fragment'])
-        || (isset($parsedWsUrl['port']) && ($parsedWsUrl['port'] < 1 || $parsedWsUrl['port'] > 65535))
-        || $username === false || $username === ''
-        || $password === false || $password === '' || !preg_match('/^[A-Za-z0-9/_-]+$/', $topic)
+    if ($username === false || $username === ''
+        || $password === false || $password === '' || !preg_match('~^[A-Za-z0-9/_-]+$~', $topic)
         || !ctype_digit((string) $port) || (int) $port < 1 || (int) $port > 65535) {
-        error_log('MQTT publish skipped: configure the WebSocket URL, publisher credentials, topic, and valid broker port.');
+        error_log('MQTT publish skipped: configure publisher credentials, topic, and a valid broker port.');
         return false;
     }
 

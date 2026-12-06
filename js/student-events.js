@@ -257,9 +257,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     loadEvents();
-    window.setInterval(() => {
-        if (!document.hidden && (!window.CampusRealtime || !window.CampusRealtime.connected)) loadEvents(true);
-    }, 10000);
     document.addEventListener('campus:realtime-update', () => loadEvents(true));
     document.addEventListener('campus:realtime-connected', () => loadEvents(true));
     document.addEventListener('visibilitychange', () => {

@@ -25,6 +25,9 @@ document.addEventListener('DOMContentLoaded', () => {
         approved: 'Approved — reservation confirmed',
         rejected: 'Rejected'
     };
+    let loadingProposals = false;
+    let proposalRefreshQueued = false;
+    let lastProposalData = null;
 
     async function readJson(response) {
         const body = await response.text();
@@ -57,19 +60,35 @@ document.addEventListener('DOMContentLoaded', () => {
                     ${reason ? `<p class="proposal-reason"><strong>Update:</strong> ${escapeHtml(reason)}</p>` : ''}
                     ${pdf}
                 </div>
-                <div class="card-right"><span class="status-pill pill-${proposal.status === 'approved' ? 'approved' : proposal.status === 'rejected' ? 'rejected' : 'pending'}">${escapeHtml(statuses[proposal.status] || proposal.status)}</span></div>
+                <div class="card-right"><span class="status-pill proposal-status" data-status="${escapeHtml(proposal.status)}">${escapeHtml(statuses[proposal.status] || proposal.status)}</span></div>
             </article>`;
         }).join('');
     }
 
-    async function loadProposals() {
+    async function loadProposals(quiet = false) {
+        if (loadingProposals) {
+            proposalRefreshQueued = true;
+            return;
+        }
+        loadingProposals = true;
         try {
             const response = await fetch('auth/student_proposals.php?action=list', { cache: 'no-store' });
             const data = await readJson(response);
             if (!response.ok || !data.success) throw new Error(data.message || 'Could not load proposals.');
-            render(data.data);
+            const serializedData = JSON.stringify(data.data);
+            if (serializedData !== lastProposalData) {
+                lastProposalData = serializedData;
+                render(data.data);
+            }
         } catch (loadError) {
-            list.innerHTML = `<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>${escapeHtml(loadError.message)}</span></div>`;
+            if (!quiet) list.innerHTML = `<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>${escapeHtml(loadError.message)}</span></div>`;
+            else console.error('Unable to refresh student proposals:', loadError);
+        } finally {
+            loadingProposals = false;
+            if (proposalRefreshQueued) {
+                proposalRefreshQueued = false;
+                loadProposals(true);
+            }
         }
     }
 
@@ -127,8 +146,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = await readJson(response);
             if (!response.ok || !data.success) throw new Error(data.message || 'The proposal could not be submitted.');
             closeModal();
-            await loadProposals();
-            if (data.warning) window.CampusRealtime.notify(data.warning);
+            lastProposalData = null;
+            await loadProposals(true);
         } catch (submitError) {
             error.textContent = submitError.message;
             error.classList.add('visible');
@@ -142,12 +161,12 @@ document.addEventListener('DOMContentLoaded', () => {
         list.innerHTML = `<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>${escapeHtml(loadError.message)}</span></div>`;
     });
     loadProposals();
-    document.addEventListener('campus:realtime-update', loadProposals);
-    document.addEventListener('campus:realtime-connected', loadProposals);
+    document.addEventListener('campus:realtime-update', () => loadProposals(true));
+    document.addEventListener('campus:realtime-connected', () => loadProposals(true));
     window.setInterval(() => {
-        if (!document.hidden && (!window.CampusRealtime || !window.CampusRealtime.connected)) loadProposals();
-    }, 10000);
+        if (!document.hidden) loadProposals(true);
+    }, 5000);
     document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) loadProposals();
+        if (!document.hidden) loadProposals(true);
     });
 });

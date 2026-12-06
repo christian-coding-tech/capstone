@@ -78,7 +78,7 @@ aclc_campus.sql        Database schema with retained account and venue records
 
 ### Mosquitto reservation updates
 
-Reservation and proposal changes publish a generic MQTT signal. Connected dashboards use it to reload the current schedule, reservation list, and account notifications, and show an in-page notice. The message contains no reservation or user details. If MQTT is disconnected, the dashboards fall back to periodic refresh.
+Reservation and proposal changes publish a generic MQTT signal. Connected dashboards use it to reload the current schedule, reservation list, and account notifications, and show an in-page notice. The message contains no reservation or user details. Student proposal lists and teacher/admin proposal badges also poll quietly every five seconds, so proposal updates still appear if MQTT publishing is unavailable; this fetches data in the background without reloading the page.
 
 1. Install Mosquitto 2.x on the XAMPP computer. PHP must be allowed to run `proc_open`, and `mosquitto_pub` must be installed.
 2. Create `C:\ProgramData\mosquitto` if it does not exist. Create a dedicated publisher account and password file from an elevated terminal (run `mosquitto_passwd.exe` from its install folder or use its full path):
@@ -114,7 +114,7 @@ Reservation and proposal changes publish a generic MQTT signal. Connected dashbo
    ```
 
    Keep port 1883 loopback-only. For users on other computers, allow port 9001 only from the campus network in the firewall and set the WebSocket URL below to the XAMPP computer's LAN address. For an HTTPS website, configure TLS and use `wss://`; do not expose an unencrypted WebSocket listener to the public internet.
-5. Set these as Windows system environment variables so the Apache service can read them, then restart Mosquitto and Apache:
+5. Set these as Windows system environment variables so the Apache service can read them, then restart Mosquitto and Apache. For the standard local Mosquitto WebSocket listener, `MQTT_WS_URL` defaults to `ws://localhost:9001`; set it explicitly when users connect from other devices or use TLS:
 
    ```text
    MQTT_WS_URL=ws://localhost:9001
@@ -126,9 +126,9 @@ Reservation and proposal changes publish a generic MQTT signal. Connected dashbo
    MQTT_TOPIC=campus/reservations/changed
    ```
 
-   Keep the password in the machine's environment configuration, never in PHP or JavaScript files. The browser receives only the WebSocket URL and topic; no publish credentials are sent to it. The browser MQTT.js client is loaded from jsDelivr, so clients need access to that CDN.
+   Keep the password in the machine's environment configuration, never in PHP or JavaScript files. The browser receives only the WebSocket URL and topic; no publish credentials are sent to it. The browser MQTT.js client is loaded from jsDelivr, so clients need access to that CDN. `MQTT_WS_URL` is used by browser subscribers; PHP publishes over the local TCP listener and does not require that variable.
 
-Without these settings, reservation changes still save to the database, but other pages use the periodic refresh fallback instead of MQTT. The submitting user is warned if a publish fails. Check the Apache error log if the publisher cannot reach Mosquitto.
+Without these settings, reservation changes still save to the database. Proposal updates continue to appear through their background refresh, while other reservation views require MQTT or a manual reload. Proposal submission and forwarding do not show transport errors; publish failures are recorded in the Apache error log.
 
 Do not copy SQL statements into the database without reviewing them first. The SQL dump contains schema definitions, retained user accounts, and campus venue records; activity tables start empty.
 

@@ -12,11 +12,8 @@ $admin_name = $_SESSION['user_name'];
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="https://kit.fontawesome.com/8e3a2f28fd.js" crossorigin="anonymous"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/admin.css">
-    <link rel="stylesheet" href="css/dashboard-polish.css">
+    <link rel="stylesheet" href="css/dashboard-polish.css?v=<?= filemtime(__DIR__ . '/css/dashboard-polish.css') ?>">
     <link rel="stylesheet" href="css/system-ui.css?v=20261112-3">
     <link rel="stylesheet" href="css/action-loading.css">
     <title>Admin Dashboard — ACLC Fatima</title>
@@ -138,6 +135,19 @@ $admin_name = $_SESSION['user_name'];
             <div id="proposalContent"></div>
         </div>
     </div>
+
+    <dialog class="proposal-confirm-dialog" id="proposalApprovalDialog" aria-labelledby="proposalApprovalTitle" aria-describedby="proposalApprovalDescription">
+        <div class="proposal-confirm-icon" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></div>
+        <p class="proposal-confirm-eyebrow">Final approval</p>
+        <h2 id="proposalApprovalTitle">Approve proposal?</h2>
+        <p id="proposalApprovalDescription">Approve this proposal and confirm the room reservation?</p>
+        <form method="dialog" class="proposal-confirm-actions">
+            <button type="submit" class="action-btn proposal-confirm-cancel" value="cancel">Cancel</button>
+            <button type="submit" class="action-btn approve-btn" value="approve">
+                <i class="fa-solid fa-check" aria-hidden="true"></i> Approve reservation
+            </button>
+        </form>
+    </dialog>
 
     <!-- Add Teacher Modal -->
     <div class="modal-overlay" id="addTeacherModal">

@@ -29,7 +29,7 @@
             const config = await response.json();
             if (!response.ok || !config.success) throw new Error(config.message || 'Could not load MQTT settings.');
             if (!config.enabled) {
-                console.warn('Mosquitto MQTT is not configured; reservation pages are using refresh fallback.');
+                console.warn('Mosquitto MQTT is disabled by the server configuration.');
                 return;
             }
             if (!window.mqtt || typeof window.mqtt.connect !== 'function') {

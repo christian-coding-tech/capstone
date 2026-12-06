@@ -1108,3 +1108,351 @@ body.scanner-open .fab-btn { visibility: hidden !important; pointer-events: none
         min-height: 240px;
     }
 }
+
+.student-proposals {
+    position: relative;
+    overflow: hidden;
+    border-color: rgba(139, 213, 244, 0.22);
+    background:
+        radial-gradient(ellipse at 100% 0, rgba(74, 144, 217, 0.12), transparent 38%),
+        linear-gradient(145deg, rgba(17, 37, 59, 0.9), rgba(10, 24, 41, 0.88));
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.16), inset 0 1px rgba(255, 255, 255, 0.035);
+}
+
+.student-proposals-heading h2 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: clamp(1.05rem, 2vw, 1.2rem);
+    letter-spacing: -0.025em;
+}
+
+.student-proposals-heading h2::before {
+    width: 4px;
+    height: 20px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--system-cyan), var(--system-green));
+    content: '';
+}
+
+.student-proposals-heading p { max-width: 620px; }
+
+.student-proposals-list { gap: 12px; }
+
+.request-card.student-proposal-card,
+.request-card.proposal-review-card {
+    align-items: center;
+    gap: 22px;
+    border-color: rgba(139, 213, 244, 0.15);
+    background: linear-gradient(145deg, rgba(19, 42, 66, 0.94), rgba(11, 25, 43, 0.96));
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12), inset 0 1px rgba(255, 255, 255, 0.035);
+}
+
+.request-card.student-proposal-card:hover,
+.request-card.proposal-review-card:hover {
+    border-color: rgba(139, 213, 244, 0.36);
+}
+
+.student-proposal-card .card-venue,
+.proposal-review-card .card-venue {
+    color: #f0f7ff;
+    font-size: 1.08rem;
+    letter-spacing: -0.02em;
+}
+
+.proposal-review-card .card-teacher { color: var(--system-cyan); }
+
+.student-proposal-card .card-event,
+.proposal-review-card .card-event {
+    color: #a9c1dc;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.student-proposal-card .card-meta,
+.proposal-review-card .card-meta {
+    gap: 9px 16px;
+    color: var(--system-muted);
+}
+
+.proposal-status {
+    max-width: 240px;
+    border: 1px solid rgba(139, 213, 244, 0.24);
+    border-radius: 999px;
+    background: rgba(74, 144, 217, 0.12);
+    color: #a9dcff;
+    line-height: 1.35;
+    text-align: center;
+}
+
+.proposal-status[data-status="pending_review"] {
+    border-color: rgba(245, 194, 99, 0.3);
+    background: rgba(245, 194, 99, 0.1);
+    color: #f6d58e;
+}
+
+.proposal-status[data-status="submitted_admin"],
+.proposal-status[data-status="escalated"] {
+    border-color: rgba(139, 213, 244, 0.3);
+    background: rgba(74, 144, 217, 0.14);
+    color: #a9dcff;
+}
+
+.proposal-status[data-status="approved"] {
+    border-color: rgba(89, 199, 162, 0.3);
+    background: rgba(89, 199, 162, 0.12);
+    color: #91e2c1;
+}
+
+.proposal-status[data-status="rejected"] {
+    border-color: rgba(244, 128, 128, 0.3);
+    background: rgba(220, 80, 80, 0.12);
+    color: #ffb0b0;
+}
+
+.proposal-deadline,
+.proposal-reason {
+    padding: 10px 12px;
+    border: 1px solid rgba(139, 213, 244, 0.12);
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.035);
+}
+
+.proposal-reason strong { color: #c4ddf3; }
+
+.proposal-file-link {
+    min-height: 36px;
+    padding: 7px 11px;
+    border: 1px solid rgba(139, 213, 244, 0.18);
+    border-radius: 10px;
+    background: rgba(74, 144, 217, 0.08);
+    text-decoration: none;
+}
+
+.proposal-file-link:hover {
+    border-color: rgba(139, 213, 244, 0.4);
+    background: rgba(74, 144, 217, 0.15);
+    text-decoration: none;
+}
+
+#studentProposalModal .modal-box {
+    max-width: 680px;
+    border-color: rgba(139, 213, 244, 0.26);
+    background:
+        radial-gradient(ellipse at 100% 0, rgba(74, 144, 217, 0.16), transparent 38%),
+        linear-gradient(150deg, rgba(20, 40, 62, 0.99), rgba(11, 24, 41, 0.99));
+}
+
+#studentProposalModal .modal-title {
+    padding-right: 38px;
+    color: var(--system-ink);
+    letter-spacing: -0.035em;
+}
+
+#studentProposalModal .modal-subtitle {
+    max-width: 560px;
+    color: var(--system-muted);
+    line-height: 1.6;
+}
+
+#studentProposalModal .form-group label {
+    color: #c4d8ec;
+    letter-spacing: 0.045em;
+}
+
+#studentProposalModal .optional { color: var(--system-muted); }
+
+#studentProposalModal .form-group input,
+#studentProposalModal .form-group select {
+    min-height: 46px;
+    border-color: rgba(139, 213, 244, 0.17);
+    background: rgba(7, 17, 30, 0.62);
+}
+
+#studentProposalModal .form-group input:focus,
+#studentProposalModal .form-group select:focus {
+    border-color: rgba(139, 213, 244, 0.55);
+    background: rgba(74, 144, 217, 0.08);
+    box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.13);
+}
+
+#studentProposalModal input[type="file"] {
+    height: auto;
+    min-height: 46px;
+    padding: 8px;
+    color: var(--system-muted);
+}
+
+#studentProposalModal input[type="file"]::file-selector-button {
+    margin-right: 10px;
+    padding: 8px 11px;
+    border: 1px solid rgba(139, 213, 244, 0.2);
+    border-radius: 8px;
+    background: rgba(74, 144, 217, 0.16);
+    color: #d8eaff;
+    font: inherit;
+    cursor: pointer;
+}
+
+#studentProposalModal .submit-btn {
+    min-height: 48px;
+    border: 1px solid rgba(139, 213, 244, 0.18);
+    background: linear-gradient(135deg, #3986c8, #24649d);
+    box-shadow: 0 10px 24px rgba(31, 115, 195, 0.24);
+}
+
+#studentProposalModal .submit-btn:hover {
+    box-shadow: 0 14px 30px rgba(31, 115, 195, 0.34);
+}
+
+@media (max-width: 680px) {
+    .student-proposal-card,
+    .proposal-review-card {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .student-proposal-card .card-right,
+    .proposal-review-card .card-right {
+        align-items: flex-start;
+        width: 100%;
+    }
+
+    .proposal-status { max-width: 100%; }
+}
+
+dialog.proposal-confirm-dialog {
+    width: min(440px, calc(100vw - 32px));
+    max-width: 440px;
+    margin: auto;
+    padding: 32px;
+    overflow: visible;
+    border: 1px solid rgba(139, 213, 244, 0.28);
+    border-radius: 22px;
+    background:
+        radial-gradient(ellipse at 100% 0, rgba(74, 144, 217, 0.18), transparent 42%),
+        linear-gradient(150deg, rgba(20, 40, 62, 0.99), rgba(11, 24, 41, 0.99));
+    color: var(--system-ink);
+    box-shadow: 0 32px 90px rgba(0, 0, 0, 0.56), inset 0 1px rgba(255, 255, 255, 0.05);
+}
+
+dialog.proposal-confirm-dialog[open] {
+    animation: proposal-confirm-enter 260ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+dialog.proposal-confirm-dialog::backdrop {
+    background: rgba(3, 10, 20, 0.76);
+    backdrop-filter: blur(8px) saturate(125%);
+    animation: proposal-confirm-backdrop 220ms ease-out both;
+}
+
+@keyframes proposal-confirm-enter {
+    from { opacity: 0; transform: translateY(14px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes proposal-confirm-backdrop {
+    from { background: rgba(3, 10, 20, 0); backdrop-filter: blur(0); }
+    to { background: rgba(3, 10, 20, 0.76); backdrop-filter: blur(8px) saturate(125%); }
+}
+
+.proposal-confirm-icon {
+    display: grid;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 20px;
+    place-items: center;
+    border: 1px solid rgba(139, 213, 244, 0.28);
+    border-radius: 16px;
+    background: rgba(74, 144, 217, 0.14);
+    color: var(--system-cyan);
+    font-size: 1.3rem;
+}
+
+.logout-confirm-icon {
+    border-color: rgba(244, 128, 128, 0.3);
+    background: rgba(220, 80, 80, 0.12);
+    color: #ffaaaa;
+}
+
+.proposal-confirm-actions .action-btn.logout-confirm-submit {
+    border: 1px solid rgba(244, 128, 128, 0.32);
+    background: linear-gradient(135deg, #c95762, #a93548);
+    color: #fff4f4;
+    box-shadow: 0 8px 22px rgba(169, 53, 72, 0.22);
+}
+
+.proposal-confirm-actions .action-btn.logout-confirm-submit:hover {
+    border-color: rgba(255, 170, 170, 0.56);
+    background: linear-gradient(135deg, #d3636d, #b83d50);
+    box-shadow: 0 11px 26px rgba(169, 53, 72, 0.3);
+}
+
+.proposal-confirm-eyebrow {
+    margin: 0 0 7px;
+    color: var(--system-cyan);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.proposal-confirm-dialog h2 {
+    margin: 0 0 10px;
+    color: var(--system-ink);
+    font-size: 1.4rem;
+    letter-spacing: -0.035em;
+}
+
+.proposal-confirm-dialog > p:last-of-type {
+    margin: 0;
+    color: var(--system-muted);
+    line-height: 1.65;
+}
+
+.proposal-confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 26px;
+}
+
+.proposal-confirm-actions .action-btn {
+    min-height: 42px;
+    padding: 10px 15px;
+    border-radius: 11px;
+}
+
+.proposal-confirm-actions .proposal-confirm-cancel {
+    border: 1px solid rgba(139, 213, 244, 0.2);
+    background: rgba(255, 255, 255, 0.045);
+    color: #c4d8ec;
+}
+
+.proposal-confirm-actions .proposal-confirm-cancel:hover {
+    border-color: rgba(139, 213, 244, 0.38);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.proposal-confirm-actions .action-btn:focus-visible {
+    outline: 3px solid rgba(139, 213, 244, 0.7);
+    outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+    dialog.proposal-confirm-dialog { padding: 26px 22px; }
+
+    .proposal-confirm-actions {
+        flex-direction: column-reverse;
+    }
+
+    .proposal-confirm-actions .action-btn { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    dialog.proposal-confirm-dialog[open],
+    dialog.proposal-confirm-dialog::backdrop {
+        animation: none;
+    }
+}

@@ -27,6 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const proposalModal   = document.getElementById('proposalModal');
     const proposalClose   = document.getElementById('proposalClose');
     const proposalContent = document.getElementById('proposalContent');
+    const proposalApprovalDialog = document.getElementById('proposalApprovalDialog');
     const addTeacherModal    = document.getElementById('addTeacherModal');
     const addTeacherClose    = document.getElementById('addTeacherClose');
     const addTeacherForm     = document.getElementById('addTeacherForm');
@@ -85,6 +86,16 @@ document.addEventListener('DOMContentLoaded', () => {
     // ── Helpers ──
     function openModal(m)  { m.classList.add('active');    document.body.style.overflow = 'hidden'; }
     function closeModal(m) { m.classList.remove('active'); document.body.style.overflow = ''; }
+
+    function confirmProposalApproval() {
+        return new Promise(resolve => {
+            proposalApprovalDialog.returnValue = '';
+            proposalApprovalDialog.addEventListener('close', () => {
+                resolve(proposalApprovalDialog.returnValue === 'approve');
+            }, { once: true });
+            proposalApprovalDialog.showModal();
+        });
+    }
 
     async function readUploadResponse(response) {
         const body = await response.text();
@@ -242,8 +253,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    async function loadStudentProposals() {
-        tabContent.innerHTML = loadingHtml();
+    let loadingStudentProposals = false;
+    let lastStudentProposalData = null;
+    async function loadStudentProposals(quiet = false) {
+        if (loadingStudentProposals) return;
+        loadingStudentProposals = true;
+        if (!quiet) tabContent.innerHTML = loadingHtml();
         const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
             '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
         }[char]));
@@ -251,39 +266,47 @@ document.addEventListener('DOMContentLoaded', () => {
             const response = await fetch('auth/student_proposals.php?action=list', { cache: 'no-store' });
             const data = await response.json();
             if (!response.ok || !data.success) throw new Error(data.message || 'Could not load student proposals.');
-            if (!data.data.length) {
-                tabContent.innerHTML = emptyHtml('No student proposals are awaiting administrator review.');
-                return;
+            if (activeTab !== 'student-proposals') return;
+            const serializedData = JSON.stringify(data.data);
+            if (!quiet || serializedData !== lastStudentProposalData) {
+                if (!data.data.length) {
+                    tabContent.innerHTML = emptyHtml('No student proposals are awaiting administrator review.');
+                } else {
+                    tabContent.innerHTML = data.data.map(proposal => {
+                        const status = proposal.status === 'escalated' ? 'Escalated' : 'Teacher reviewed';
+                        const reason = proposal.status === 'escalated'
+                            ? `<div class="rejection-reason"><strong><i class="fa-solid fa-triangle-exclamation"></i> Escalation reason</strong>${escape(proposal.escalation_reason)}</div>`
+                            : '';
+                        const pdf = proposal.proposal_pdf
+                            ? `<a class="proposal-file-link" href="uploads/proposals/${encodeURIComponent(proposal.proposal_pdf)}" target="_blank" rel="noopener"><i class="fa-solid fa-file-pdf"></i> View proposal PDF</a>`
+                            : '';
+                        return `<article class="request-card proposal-review-card">
+                            <div class="card-left">
+                                <div class="card-teacher"><i class="fa-solid fa-user-graduate"></i> ${escape(proposal.student_name)}</div>
+                                <div class="card-venue">${escape(proposal.event_name)}</div>
+                                <div class="card-event">${escape(proposal.venue_name)} · Reviewed by ${escape(proposal.reviewer_name)} (${escape(proposal.reviewer_type.replace('_', ' '))})</div>
+                                <div class="card-meta"><span><i class="fa-solid fa-calendar"></i> ${escape(formatDate(proposal.date_of_use))}</span>
+                                <span><i class="fa-solid fa-clock"></i> ${escape(formatTime(proposal.time_start))} – ${escape(formatTime(proposal.time_end))}</span>
+                                <span><i class="fa-solid fa-paper-plane"></i> Submitted ${escape(formatDateTime(proposal.created_at))}</span></div>
+                                ${reason}${pdf}
+                            </div>
+                            <div class="card-right">
+                                <span class="status-pill proposal-status" data-status="${escape(proposal.status)}">${status}</span>
+                                <div class="card-actions">
+                                    <button class="action-btn approve-btn" data-admin-proposal-approve="${Number(proposal.id)}"><i class="fa-solid fa-check"></i> Approve reservation</button>
+                                    <button class="action-btn reject-btn" data-admin-proposal-reject="${Number(proposal.id)}"><i class="fa-solid fa-xmark"></i> Reject</button>
+                                </div>
+                            </div>
+                        </article>`;
+                    }).join('');
+                }
+                lastStudentProposalData = serializedData;
             }
-            tabContent.innerHTML = data.data.map(proposal => {
-                const status = proposal.status === 'escalated' ? 'Escalated' : 'Teacher reviewed';
-                const reason = proposal.status === 'escalated'
-                    ? `<div class="rejection-reason"><strong><i class="fa-solid fa-triangle-exclamation"></i> Escalation reason</strong>${escape(proposal.escalation_reason)}</div>`
-                    : '';
-                const pdf = proposal.proposal_pdf
-                    ? `<a class="proposal-file-link" href="uploads/proposals/${encodeURIComponent(proposal.proposal_pdf)}" target="_blank" rel="noopener"><i class="fa-solid fa-file-pdf"></i> View proposal PDF</a>`
-                    : '';
-                return `<article class="request-card">
-                    <div class="card-left">
-                        <div class="card-teacher"><i class="fa-solid fa-user-graduate"></i> ${escape(proposal.student_name)}</div>
-                        <div class="card-venue">${escape(proposal.event_name)}</div>
-                        <div class="card-event">${escape(proposal.venue_name)} · Reviewed by ${escape(proposal.reviewer_name)} (${escape(proposal.reviewer_type.replace('_', ' '))})</div>
-                        <div class="card-meta"><span><i class="fa-solid fa-calendar"></i> ${escape(formatDate(proposal.date_of_use))}</span>
-                        <span><i class="fa-solid fa-clock"></i> ${escape(formatTime(proposal.time_start))} – ${escape(formatTime(proposal.time_end))}</span>
-                        <span><i class="fa-solid fa-paper-plane"></i> Submitted ${escape(formatDateTime(proposal.created_at))}</span></div>
-                        ${reason}${pdf}
-                    </div>
-                    <div class="card-right">
-                        <span class="status-pill pill-pending">${status}</span>
-                        <div class="card-actions">
-                            <button class="action-btn approve-btn" data-admin-proposal-approve="${Number(proposal.id)}"><i class="fa-solid fa-check"></i> Approve reservation</button>
-                            <button class="action-btn reject-btn" data-admin-proposal-reject="${Number(proposal.id)}"><i class="fa-solid fa-xmark"></i> Reject</button>
-                        </div>
-                    </div>
-                </article>`;
-            }).join('');
         } catch (error) {
-            tabContent.innerHTML = `<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>${escape(error.message)}</span></div>`;
+            if (!quiet) tabContent.innerHTML = `<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><span>${escape(error.message)}</span></div>`;
+            else console.error('Unable to refresh admin student proposals:', error);
+        } finally {
+            loadingStudentProposals = false;
         }
     }
 
@@ -296,7 +319,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (reason !== null) window.alert('A rejection reason is required.');
             return;
         }
-        if (approveButton && !window.confirm('Approve this proposal and confirm the room reservation?')) return;
+        if (approveButton && !(await confirmProposalApproval())) return;
         const button = approveButton || rejectButton;
         const form = new FormData();
         form.append('action', approveButton ? 'approve' : 'reject');
@@ -309,7 +332,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!response.ok || !result.success) throw new Error(result.message || 'Could not update proposal.');
             loadStudentProposals();
             loadBadges();
-            if (result.warning) window.CampusRealtime.notify(result.warning);
         } catch (error) {
             window.alert(error.message);
             button.disabled = false;
@@ -1168,13 +1190,15 @@ document.addEventListener('DOMContentLoaded', () => {
         if (document.hidden) return;
         if (activeTab === 'schedule') loadSchedule(true);
         else if (['pending', 'approved', 'rejected'].includes(activeTab)) loadReservations(true);
-        else if (activeTab === 'student-proposals') loadStudentProposals();
+        else if (activeTab === 'student-proposals') loadStudentProposals(true);
         else if (activeTab === 'events') EventTools.renderEvents(tabContent);
         loadBadges();
     };
     window.setInterval(() => {
-        if (!window.CampusRealtime || !window.CampusRealtime.connected) refreshActiveView();
-    }, 10000);
+        if (document.hidden) return;
+        loadBadges();
+        if (activeTab === 'student-proposals') loadStudentProposals(true);
+    }, 5000);
     document.addEventListener('campus:realtime-update', refreshActiveView);
     document.addEventListener('campus:realtime-connected', refreshActiveView);
     document.addEventListener('visibilitychange', refreshActiveView);

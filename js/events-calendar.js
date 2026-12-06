@@ -81,9 +81,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('publicCalPrev').addEventListener('click', () => { shownDate.setMonth(shownDate.getMonth() - 1); loadMonth(); });
     document.getElementById('publicCalNext').addEventListener('click', () => { shownDate.setMonth(shownDate.getMonth() + 1); loadMonth(); });
     loadMonth();
-    window.setInterval(() => {
-        if (!document.hidden && (!window.CampusRealtime || !window.CampusRealtime.connected)) loadMonth(true);
-    }, 10000);
     document.addEventListener('campus:realtime-update', () => loadMonth(true));
     document.addEventListener('campus:realtime-connected', () => loadMonth(true));
     document.addEventListener('visibilitychange', () => {
