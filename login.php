@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="https://kit.fontawesome.com/8e3a2f28fd.js" crossorigin="anonymous"></script>
     <link rel="stylesheet" href="css/login.css?v=<?= filemtime(__DIR__ . '/css/login.css') ?>">
-    <link rel="stylesheet" href="css/system-ui.css?v=20261112-3">
+    <link rel="stylesheet" href="css/system-ui.css?v=<?= filemtime(__DIR__ . '/css/system-ui.css') ?>">
     <link rel="stylesheet" href="css/action-loading.css">
     <title>ACLC Fatima Campus</title>
 </head>
@@ -16,9 +16,12 @@
 
     <div class="page-shell" id="pageShell">
         <header class="page-header">
-            <div>
-                <h1 class="login-title">ACLC Fatima Campus</h1>
-                <p class="login-subtitle">Explore campus, find events, and share feedback.</p>
+            <div class="page-brand">
+                <img class="school-brand-logo" src="img/logo.jpg" alt="">
+                <div>
+                    <h1 class="login-title">ACLC Fatima Campus</h1>
+                    <p class="login-subtitle">Explore campus, find events, and share feedback.</p>
+                </div>
             </div>
             <button class="admin-link" id="loginToggle" aria-label="Sign in">
                 <i class="fa-solid fa-circle-user" aria-hidden="true"></i>
@@ -26,20 +29,20 @@
         </header>
 
         <main class="login-card">
-            <div class="content-wrapper">
+            <div class="content-wrapper landing-content">
                 <div class="login-image" id="modelContainer">
                     <div class="model-eyebrow"><i class="fa-solid fa-cube"></i> Explore the campus</div>
                     <button class="model-toggle" id="modelToggle" type="button" aria-controls="modelModal" aria-expanded="false">
                         <span class="model-toggle-icon"><i class="fa-solid fa-cube" aria-hidden="true"></i></span>
                         <span class="model-toggle-copy">
                             <strong>Explore the campus in 3D</strong>
-                            <small>Open an interactive view of ACLC Fatima Campus.</small>
+                            <small>Open an interactive view of ACLC Tacloban Campus.</small>
                         </span>
                         <span class="model-toggle-action">View campus <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
                     </button>
                 </div>
 
-                <div class="login-container">
+                <div class="login-container landing-actions">
                     <button class="login-btn nav-btn" id="navBtn">
                         <i class="fa-solid fa-location-dot"></i>Explore campus
                     </button>
@@ -59,7 +62,7 @@
             </button>
             <div class="model-modal-heading">
                 <p class="login-kicker">3D campus preview</p>
-                <h2 id="modelModalTitle">ACLC Fatima Campus</h2>
+                <h2 id="modelModalTitle">ACLC Tacloban Campus</h2>
                 <p>Explore the campus model or ask the Campus Assistant to find a room and guide you there.</p>
             </div>
             <div class="model-experience">
@@ -67,9 +70,9 @@
                     <div class="model-glow"></div>
                     <canvas id="threeCanvas" class="model-preview"></canvas>
                     <div class="model-loading" id="modelLoading"><span></span> Loading campus model</div>
-                    <div class="model-label" id="modelLabel">ACLC Fatima Campus</div>
+                    <div class="model-label" id="modelLabel">ACLC Tacloban Campus</div>
                 </div>
-                <div class="nav-chatbot-panel" id="navChatbotPanel" style="display:none;">
+                <div class="nav-chatbot-panel" id="navChatbotPanel" style="display:none;" role="region" aria-label="Campus Assistant chat" aria-hidden="true">
                     <div class="nav-chatbot-header">
                         <div class="nav-chatbot-title">
                             <i class="fa-solid fa-robot"></i>
@@ -88,9 +91,9 @@
                         </button>
                     </div>
                 </div>
-                <button class="nav-chatbot-tab" id="navChatbotTab" type="button" style="display:none;">
+                <button class="nav-chatbot-tab" id="navChatbotTab" type="button" style="display:none;" aria-controls="navChatbotPanel" aria-expanded="false" aria-label="Click here to open chat for assistance">
                     <i class="fa-solid fa-robot"></i>
-                    <span>Open Campus Assistant</span>
+                    <span>Click here to open chat for assistance</span>
                 </button>
             </div>
             <p class="model-navigation-status" id="modelNavigationStatus" role="status" aria-live="polite">Campus view · drag to rotate 360°</p>

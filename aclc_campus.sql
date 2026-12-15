@@ -21,6 +21,7 @@ SET time_zone = "+00:00";
 -- Database: `aclc_campus`
 --
 -- Seed data retains user accounts and campus venues; activity tables start empty.
+-- One demonstration facility schedule is included for the public room information panel.
 
 -- --------------------------------------------------------
 
@@ -134,6 +135,8 @@ CREATE TABLE `event_attendees` (
   `invite_read` tinyint(1) NOT NULL DEFAULT 0,
   `invited_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `checked_in_at` datetime DEFAULT NULL,
+  `checked_out_at` datetime DEFAULT NULL,
+  `late_reason` varchar(500) DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -449,6 +452,57 @@ CREATE TABLE `proposal_notifications` (
   CONSTRAINT `proposal_notifications_user_fk` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   CONSTRAINT `proposal_notifications_proposal_fk` FOREIGN KEY (`proposal_id`) REFERENCES `student_proposals` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `facility_schedules` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `facility_name` varchar(150) NOT NULL,
+  `title` varchar(150) NOT NULL,
+  `day_of_week` enum('Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday') NOT NULL,
+  `time_start` time NOT NULL,
+  `time_end` time NOT NULL,
+  `details` text DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `facility_schedule_lookup` (`facility_name`,`day_of_week`,`time_start`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `facility_schedule_history` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `schedule_id` int(11) DEFAULT NULL,
+  `facility_name` varchar(150) NOT NULL,
+  `action` enum('created','updated','deleted','imported') NOT NULL,
+  `old_values` longtext DEFAULT NULL,
+  `new_values` longtext DEFAULT NULL,
+  `reason` varchar(1000) NOT NULL,
+  `changed_by` int(11) DEFAULT NULL,
+  `changed_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `facility_schedule_history_date` (`changed_at`),
+  KEY `facility_schedule_history_facility` (`facility_name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `event_calendar_links` (
+  `reservation_id` int(11) NOT NULL,
+  `calendar_url` varchar(2048) NOT NULL,
+  `link_label` varchar(120) DEFAULT NULL,
+  `updated_by` int(11) NOT NULL,
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`reservation_id`),
+  CONSTRAINT `event_calendar_links_reservation_fk`
+    FOREIGN KEY (`reservation_id`) REFERENCES `reservations` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+INSERT INTO `facility_schedules` (`facility_name`, `title`, `day_of_week`, `time_start`, `time_end`, `details`)
+VALUES ('Room 101', 'Demonstration schedule', 'Monday', '09:00:00', '11:00:00',
+        'Sample schedule for demonstration. Admins can edit or replace this entry.');
+
+INSERT INTO `facility_schedule_history`
+  (`schedule_id`, `facility_name`, `action`, `old_values`, `new_values`, `reason`, `changed_by`)
+VALUES (1, 'Room 101', 'created', NULL,
+        '{"facility_name":"Room 101","title":"Demonstration schedule","day_of_week":"Monday","time_start":"09:00:00","time_end":"11:00:00","details":"Sample schedule for demonstration. Admins can edit or replace this entry."}',
+        'Initial demonstration schedule', NULL);
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

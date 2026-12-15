@@ -1,0 +1,469 @@
+.facility-schedule-info[hidden],
+.facility-schedule-notice[hidden] {
+    display: none !important;
+}
+
+.facility-schedule-info {
+    display: grid;
+    grid-template-columns: minmax(150px, 0.7fr) minmax(0, 2fr);
+    gap: 14px;
+    margin: 14px 0 0;
+    padding: 16px 18px;
+    border: 1px solid #d5e5ef;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #f8fcff, #edf7fc);
+    color: #173b58;
+    box-shadow: 0 10px 24px rgba(28, 79, 112, 0.08);
+}
+
+.facility-schedule-info-heading span {
+    color: #4381a6;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.facility-schedule-info-heading h3 {
+    margin-top: 5px;
+    color: #173b58;
+    font-size: 1rem;
+}
+
+.facility-schedule-info-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 9px;
+}
+
+.facility-schedule-info-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid #dceaf2;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.facility-schedule-info-day {
+    min-width: 72px;
+    color: #176f9d;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.facility-schedule-info-item div {
+    display: grid;
+    gap: 3px;
+}
+
+.facility-schedule-info-item strong {
+    color: #203d54;
+    font-size: 0.84rem;
+}
+
+.facility-schedule-info-item span:not(.facility-schedule-info-day),
+.facility-schedule-info-item p,
+.facility-schedule-info-empty {
+    color: #5b7182;
+    font-size: 0.78rem;
+    line-height: 1.45;
+}
+
+.facility-schedule-info-item p {
+    margin: 3px 0 0;
+}
+
+.facility-schedule-admin {
+    display: grid;
+    gap: 18px;
+}
+
+.facility-schedule-panel {
+    padding: 22px;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 18px;
+    background: rgba(15, 29, 51, 0.88);
+    box-shadow: 0 14px 34px rgba(0,0,0,0.15);
+}
+
+.facility-schedule-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 8px;
+}
+
+.facility-schedule-panel-heading h2 {
+    color: #eef6ff;
+    font-size: 1.18rem;
+}
+
+.facility-schedule-panel-heading > span {
+    color: #a9c7e4;
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+
+.facility-schedule-help {
+    margin: 8px 0 16px;
+    color: #a9bfd5;
+    font-size: 0.86rem;
+    line-height: 1.55;
+}
+
+.facility-schedule-help code {
+    color: #b7e7ff;
+}
+
+.facility-schedule-form,
+.facility-schedule-import {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px;
+    margin-bottom: 18px;
+}
+
+.facility-schedule-form label,
+.facility-schedule-import label,
+.event-calendar-link-form label {
+    display: grid;
+    gap: 6px;
+    color: #d7e8f7;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.facility-schedule-form input,
+.facility-schedule-form select,
+.facility-schedule-form textarea,
+.facility-schedule-import input,
+.facility-schedule-import textarea,
+.event-calendar-link-form input {
+    width: 100%;
+    min-height: 40px;
+    padding: 9px 11px;
+    border: 1px solid rgba(176, 204, 230, 0.28);
+    border-radius: 10px;
+    outline: none;
+    background: rgba(7, 17, 32, 0.72);
+    color: #eef6ff;
+    font: inherit;
+}
+
+.facility-schedule-form input:focus,
+.facility-schedule-form select:focus,
+.facility-schedule-form textarea:focus,
+.facility-schedule-import input:focus,
+.facility-schedule-import textarea:focus,
+.event-calendar-link-form input:focus {
+    border-color: #51b9e8;
+    box-shadow: 0 0 0 3px rgba(81, 185, 232, 0.14);
+}
+
+.facility-schedule-form textarea,
+.facility-schedule-import textarea {
+    resize: vertical;
+}
+
+.facility-schedule-wide {
+    grid-column: 1 / -1;
+}
+
+.facility-schedule-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.facility-schedule-actions [hidden] {
+    display: none !important;
+}
+
+.facility-schedule-table-wrap {
+    overflow-x: auto;
+}
+
+.facility-schedule-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.facility-schedule-table th,
+.facility-schedule-table td {
+    padding: 11px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.09);
+    color: #e2edf8;
+    font-size: 0.84rem;
+    vertical-align: top;
+}
+
+.facility-schedule-table th {
+    color: #8fb8d8;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+}
+
+.facility-schedule-table td small {
+    display: block;
+    margin-top: 4px;
+    color: #a9bfd5;
+    line-height: 1.4;
+}
+
+.facility-schedule-delete {
+    color: #ffc0c0 !important;
+}
+
+.facility-schedule-empty {
+    padding: 14px !important;
+    color: #a9bfd5 !important;
+    text-align: center;
+}
+
+.facility-schedule-notice {
+    padding: 12px 14px;
+    border: 1px solid rgba(75, 190, 145, 0.4);
+    border-radius: 12px;
+    background: rgba(45, 154, 111, 0.15);
+    color: #baf2d8;
+}
+
+.facility-schedule-notice.is-error {
+    border-color: rgba(231, 104, 104, 0.45);
+    background: rgba(190, 61, 61, 0.16);
+    color: #ffd1d1;
+}
+
+.event-calendar-links {
+    display: grid;
+    gap: 12px;
+}
+
+.event-calendar-link-form {
+    display: grid;
+    grid-template-columns: minmax(180px, 1.2fr) minmax(220px, 1.5fr) minmax(160px, 0.8fr) auto;
+    align-items: end;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 13px;
+    background: rgba(255,255,255,0.035);
+}
+
+.event-calendar-link-heading {
+    display: grid;
+    gap: 5px;
+    align-self: center;
+}
+
+.event-calendar-link-heading strong {
+    color: #edf6ff;
+}
+
+.event-calendar-link-heading span {
+    color: #a9bfd5;
+    font-size: 0.78rem;
+}
+
+.facility-schedule-history {
+    display: grid;
+    gap: 8px;
+}
+
+.facility-schedule-history-entry {
+    padding: 12px 14px;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    background: rgba(255,255,255,0.035);
+}
+
+.facility-schedule-history-entry summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: #eaf3fb;
+    font-size: 0.84rem;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.facility-schedule-history-entry time,
+.facility-schedule-history-entry p {
+    color: #a9bfd5;
+    font-size: 0.78rem;
+}
+
+.facility-schedule-history-entry p {
+    margin-top: 9px;
+}
+
+.facility-schedule-history-values {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.facility-schedule-history-values strong {
+    color: #9dc3e2;
+    font-size: 0.75rem;
+}
+
+.facility-schedule-history-values pre {
+    max-height: 180px;
+    margin-top: 5px;
+    padding: 9px;
+    overflow: auto;
+    border-radius: 8px;
+    background: rgba(0,0,0,0.18);
+    color: #d6e5f3;
+    font: 0.72rem/1.45 ui-monospace, SFMono-Regular, Consolas, monospace;
+    white-space: pre-wrap;
+}
+
+.public-event-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    color: #1673a8;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.public-event-link:hover {
+    color: #0c527c;
+    text-decoration: underline;
+}
+
+@media (max-width: 760px) {
+    .facility-schedule-info {
+        grid-template-columns: 1fr;
+    }
+
+    .facility-schedule-form,
+    .facility-schedule-import {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .event-calendar-link-form {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 520px) {
+    .facility-schedule-panel {
+        padding: 16px;
+    }
+
+    .facility-schedule-form,
+    .facility-schedule-import,
+    .facility-schedule-history-values {
+        grid-template-columns: 1fr;
+    }
+
+    .facility-schedule-panel-heading,
+    .facility-schedule-history-entry summary {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+.facility-schedule-panel {
+    border-color: rgba(37, 47, 135, 0.12);
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 14px 36px rgba(27, 38, 83, 0.08);
+}
+
+.facility-schedule-panel-heading h2,
+.event-calendar-link-heading strong,
+.facility-schedule-history-entry summary {
+    color: #1d2747;
+}
+
+.facility-schedule-panel-heading > span,
+.facility-schedule-help,
+.facility-schedule-table td small,
+.event-calendar-link-heading span,
+.facility-schedule-history-entry time,
+.facility-schedule-history-entry p {
+    color: #68748b;
+}
+
+.facility-schedule-help code {
+    padding: 2px 5px;
+    border-radius: 5px;
+    background: #f2f4fa;
+    color: #252f87;
+}
+
+.facility-schedule-form label,
+.facility-schedule-import label,
+.event-calendar-link-form label {
+    color: #4e5a75;
+}
+
+.facility-schedule-form input,
+.facility-schedule-form select,
+.facility-schedule-form textarea,
+.facility-schedule-import input,
+.facility-schedule-import textarea,
+.event-calendar-link-form input {
+    border-color: rgba(37, 47, 135, 0.16);
+    background: #fff;
+    color: #1d2747;
+    color-scheme: light;
+}
+
+.facility-schedule-form input:focus,
+.facility-schedule-form select:focus,
+.facility-schedule-form textarea:focus,
+.facility-schedule-import input:focus,
+.facility-schedule-import textarea:focus,
+.event-calendar-link-form input:focus {
+    border-color: rgba(37, 47, 135, 0.5);
+    box-shadow: 0 0 0 3px rgba(37, 47, 135, 0.1);
+}
+
+.facility-schedule-table th,
+.facility-schedule-table td {
+    border-bottom-color: rgba(37, 47, 135, 0.09);
+    color: #3c4761;
+}
+
+.facility-schedule-table th,
+.facility-schedule-history-values strong {
+    color: #252f87;
+}
+
+.facility-schedule-empty { color: #68748b !important; }
+.facility-schedule-delete { color: #b8141c !important; }
+
+.facility-schedule-notice {
+    border-color: rgba(40, 119, 91, 0.2);
+    background: #eef8f3;
+    color: #246548;
+}
+
+.facility-schedule-notice.is-error {
+    border-color: rgba(237, 28, 36, 0.2);
+    background: #fff2f2;
+    color: #a71a22;
+}
+
+.event-calendar-link-form,
+.facility-schedule-history-entry {
+    border-color: rgba(37, 47, 135, 0.1);
+    background: #f8f9fc;
+}
+
+.facility-schedule-history-values pre {
+    background: #f0f2f8;
+    color: #3c4761;
+}

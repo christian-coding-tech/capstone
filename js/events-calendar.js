@@ -24,7 +24,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const [hour, minute] = item.time_start.split(':');
             const time = `${Number(hour) % 12 || 12}:${minute} ${Number(hour) >= 12 ? 'PM' : 'AM'}`;
             const audience = item.target_course || item.target_department;
-            return `<article class="public-event-item"><span class="public-event-time">${escapeHtml(time)}</span><div><strong>${escapeHtml(item.event_name)}</strong><span>${escapeHtml(item.venue_name)}${audience ? ` · ${escapeHtml(audience)}` : ''}</span></div></article>`;
+            const eventLink = item.calendar_url
+                ? `<a class="public-event-link" href="${escapeHtml(item.calendar_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.link_label || 'Event details')} <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>`
+                : '';
+            return `<article class="public-event-item"><span class="public-event-time">${escapeHtml(time)}</span><div><strong>${escapeHtml(item.event_name)}</strong><span>${escapeHtml(item.venue_name)}${audience ? ` · ${escapeHtml(audience)}` : ''}</span>${eventLink}</div></article>`;
         }).join('');
     }
 

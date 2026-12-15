@@ -21,6 +21,9 @@ try {
             SUM(ea.attendance_status = 'absent') AS absent_count,
             SUM(ea.attendance_status = 'unavailable') AS unavailable_count,
             SUM(ea.attendance_status = 'registered') AS not_checked_in_count,
+            SUM(ea.checked_in_at IS NOT NULL AND ea.checked_in_at > TIMESTAMP(r.date_of_use, r.time_start)) AS late_count,
+            SUM(ea.checked_out_at IS NOT NULL) AS checked_out_count,
+            SUM(ea.checked_in_at IS NOT NULL AND ea.checked_out_at IS NULL) AS pending_checkout_count,
             (r.teacher_id = ?) AS can_manage_scanners,
             (r.teacher_id = ? OR EXISTS (
                 SELECT 1 FROM event_scan_authorizations a

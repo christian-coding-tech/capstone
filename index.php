@@ -6,8 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="https://kit.fontawesome.com/8e3a2f28fd.js" crossorigin="anonymous"></script>
     <link rel="stylesheet" href="css/login.css?v=<?= filemtime(__DIR__ . '/css/login.css') ?>">
-    <link rel="stylesheet" href="css/system-ui.css?v=20261112-3">
+    <link rel="stylesheet" href="css/system-ui.css?v=<?= filemtime(__DIR__ . '/css/system-ui.css') ?>">
     <link rel="stylesheet" href="css/action-loading.css">
+    <link rel="stylesheet" href="css/facility-schedules.css?v=<?= filemtime(__DIR__ . '/css/facility-schedules.css') ?>">
     <title>ACLC Fatima Campus</title>
 </head>
 <body>
@@ -16,9 +17,12 @@
 
     <div class="page-shell" id="pageShell">
         <header class="page-header">
-            <div>
-                <h1 class="login-title">ACLC Fatima Campus</h1>
-                <p class="login-subtitle">Explore campus, find events, and share feedback.</p>
+            <div class="page-brand">
+                <img class="school-brand-logo" src="img/logo.jpg" alt="">
+                <div>
+                    <h1 class="login-title">ACLC Fatima Campus</h1>
+                    <p class="login-subtitle">Explore campus, find events, and share feedback.</p>
+                </div>
             </div>
             <button class="admin-link" id="loginToggle" aria-label="Sign in">
                 <i class="fa-solid fa-circle-user" aria-hidden="true"></i>
@@ -28,14 +32,16 @@
         <main class="login-card">
             <div class="content-wrapper">
                 <div class="login-image" id="modelContainer">
-                    <div class="model-eyebrow"><i class="fa-solid fa-cube"></i> Explore the campus</div>
                     <button class="model-toggle" id="modelToggle" type="button" aria-controls="modelModal" aria-expanded="false">
-                        <span class="model-toggle-icon"><i class="fa-solid fa-cube" aria-hidden="true"></i></span>
+                        <span class="model-toggle-badge">
+                            <span class="model-toggle-icon"><i class="fa-solid fa-cube" aria-hidden="true"></i></span>
+                            <span class="model-toggle-label">Interactive campus tour</span>
+                        </span>
                         <span class="model-toggle-copy">
                             <strong>Explore the campus in 3D</strong>
-                            <small>Open an interactive view of ACLC Fatima Campus.</small>
+                            <small>Take a closer look at ACLC Tacloban Campus, from the grounds to its key spaces.</small>
                         </span>
-                        <span class="model-toggle-action">View campus <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                        <span class="model-toggle-action">Start 3D tour <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
                     </button>
                 </div>
 
@@ -148,42 +154,85 @@
                 <i class="fa-solid fa-xmark" aria-hidden="true"></i>
             </button>
             <div class="model-modal-heading">
-                <p class="login-kicker">3D campus preview</p>
-                <h2 id="modelModalTitle">ACLC Fatima Campus</h2>
-                <p>Explore the campus model or ask the Campus Assistant to find a room and guide you there.</p>
+                <p class="login-kicker model-modal-kicker"><i class="fa-solid fa-compass" aria-hidden="true"></i> Campus explorer · 3D navigation</p>
+                <h2 id="modelModalTitle">Explore ACLC Tacloban</h2>
+                <p>Explore the campus, ask for room directions, and walk the highlighted route at your own pace.</p>
+                <div class="model-modal-hints" aria-label="3D controls">
+                    <span><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> Drag to rotate</span>
+                    <span><i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i> Use + / − to zoom</span>
+                </div>
             </div>
             <div class="model-experience">
                 <div class="model-frame" id="modelFrame">
                     <div class="model-glow"></div>
                     <canvas id="threeCanvas" class="model-preview"></canvas>
-                    <div class="model-loading" id="modelLoading"><span></span> Loading campus model</div>
-                    <div class="model-label" id="modelLabel">ACLC Fatima Campus</div>
+                    <div class="model-loading" id="modelLoading">
+                        <span class="model-loading-spinner" aria-hidden="true"></span>
+                        <span class="model-loading-copy">
+                            <strong>Preparing the campus</strong>
+                            <small>Loading the interactive 3D guide</small>
+                        </span>
+                    </div>
+                    <div class="model-label" id="modelLabel">ACLC Tacloban Campus</div>
+                    <div class="model-walkthrough-hud" id="modelWalkthroughHud" hidden>
+                        <span id="modelWalkthroughStatus" role="status" aria-live="polite"></span>
+                        <div class="model-walk-controls" aria-label="Walk along the highlighted route">
+                            <button id="modelWalkBack" type="button" aria-label="Walk backward along the route" title="Walk backward">
+                                <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
+                            </button>
+                            <button id="modelWalkForward" type="button" aria-label="Walk forward along the route" title="Walk forward">
+                                <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
+                                <span>Walk</span>
+                            </button>
+                        </div>
+                        <button id="modelWalkthroughExit" type="button" aria-label="Exit walkthrough and return to the campus view">
+                            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                            Exit walkthrough
+                        </button>
+                    </div>
                 </div>
-                <div class="nav-chatbot-panel" id="navChatbotPanel" style="display:none;">
+                <div class="nav-chatbot-panel" id="navChatbotPanel" style="display:none;" role="region" aria-label="Campus Assistant chat" aria-hidden="true">
                     <div class="nav-chatbot-header">
                         <div class="nav-chatbot-title">
-                            <i class="fa-solid fa-robot"></i>
-                            <span>Campus Assistant</span>
+                            <img class="nav-chatbot-logo" src="img/logo.jpg" alt="" aria-hidden="true">
+                            <span class="nav-chatbot-title-copy">
+                                <strong>Campus Assistant</strong>
+                                <small>Rooms, floors &amp; campus directions</small>
+                            </span>
                         </div>
                         <button class="nav-chatbot-minimize" id="navChatbotMinimize" type="button" aria-label="Minimize Campus Assistant">
-                            <i class="fa-solid fa-minus"></i>
+                            <i class="fa-solid fa-minus" aria-hidden="true"></i>
                         </button>
                     </div>
-                    <div class="nav-chatbot-messages" id="navChatbotMessages"></div>
-                    <div class="nav-quick-replies" id="navQuickReplies"></div>
+                    <div class="nav-chatbot-messages" id="navChatbotMessages" aria-live="polite"></div>
+                    <div class="nav-quick-replies" id="navQuickReplies" role="group" aria-label="Suggested replies"></div>
                     <div class="nav-chatbot-input-wrap">
-                        <input type="text" id="navChatbotInput" placeholder="Type your answer..." aria-label="Message Campus Assistant">
+                        <input type="text" id="navChatbotInput" placeholder="Choose an option or type your answer..." aria-label="Message Campus Assistant">
                         <button class="nav-chatbot-send" id="navChatbotSend" type="button" aria-label="Send message">
-                            <i class="fa-solid fa-paper-plane"></i>
+                            <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>
-                <button class="nav-chatbot-tab" id="navChatbotTab" type="button" style="display:none;">
-                    <i class="fa-solid fa-robot"></i>
-                    <span>Open Campus Assistant</span>
+                <button class="nav-chatbot-tab" id="navChatbotTab" type="button" style="display:none;" aria-controls="navChatbotPanel" aria-expanded="false" aria-label="Click here to open chat for assistance">
+                    <span class="nav-chatbot-tab-icon"><img src="img/logo.jpg" alt="" aria-hidden="true"></span>
+                    <span class="nav-chatbot-tab-copy">
+                        <strong>Need a campus guide?</strong>
+                        <small>Click here to open chat for assistance</small>
+                    </span>
+                    <i class="fa-solid fa-chevron-up" aria-hidden="true"></i>
                 </button>
             </div>
-            <p class="model-navigation-status" id="modelNavigationStatus" role="status" aria-live="polite">Campus view · drag to rotate 360°</p>
+            <p class="model-navigation-status" id="modelNavigationStatus" role="status" aria-live="polite">
+                <i class="fa-solid fa-hand-pointer" aria-hidden="true"></i>
+                Campus view · drag to rotate, then select a floor or landmark below
+            </p>
+            <section class="facility-schedule-info" id="facilityScheduleInfo" aria-live="polite" hidden>
+                <div class="facility-schedule-info-heading">
+                    <span><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Facility information</span>
+                    <h3 id="facilityScheduleTitle"></h3>
+                </div>
+                <div class="facility-schedule-info-list" id="facilityScheduleList"></div>
+            </section>
         </section>
     </div>
 
@@ -191,6 +240,10 @@
     <div class="modal-overlay" id="loginModal">
         <div class="modal-box">
             <button class="modal-close" id="loginClose"><i class="fa-solid fa-xmark"></i></button>
+            <div class="login-modal-brand">
+                <img src="img/logo.jpg" alt="" aria-hidden="true">
+                <span>ACLC Fatima Campus</span>
+            </div>
             <h2 class="modal-title">Welcome Back</h2>
             <p class="modal-subtitle">Sign in to your campus account</p>
             <div class="modal-error" id="loginError"></div>
@@ -246,6 +299,7 @@
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
     <script src="js/model_viewer.js?v=<?= filemtime(__DIR__ . '/js/model_viewer.js') ?>"></script>
+    <script src="js/facility-schedule.js?v=<?= filemtime(__DIR__ . '/js/facility-schedule.js') ?>"></script>
     <div class="action-loader" id="actionLoader" role="status" aria-live="polite" aria-hidden="true">
         <div class="action-loader-card">
             <div class="action-loader-spinner" aria-hidden="true"></div>

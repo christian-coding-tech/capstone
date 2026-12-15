@@ -14,7 +14,7 @@ $student_name = $_SESSION['user_name'];
     <script src="https://kit.fontawesome.com/8e3a2f28fd.js" crossorigin="anonymous"></script>
     <link rel="stylesheet" href="css/teacher.css">
     <link rel="stylesheet" href="css/dashboard-polish.css?v=<?= filemtime(__DIR__ . '/css/dashboard-polish.css') ?>">
-    <link rel="stylesheet" href="css/system-ui.css?v=20261112-3">
+    <link rel="stylesheet" href="css/system-ui.css?v=<?= filemtime(__DIR__ . '/css/system-ui.css') ?>">
     <link rel="stylesheet" href="css/action-loading.css">
     <title>Student Dashboard — ACLC Fatima</title>
 </head>
@@ -23,9 +23,7 @@ $student_name = $_SESSION['user_name'];
     <!-- Header -->
     <header class="dashboard-header">
         <div class="header-left">
-            <div class="school-logo">
-                <i class="fa-solid fa-school"></i>
-            </div>
+            <img class="school-logo" src="img/logo.jpg" alt="">
             <div class="header-titles">
                 <span class="school-name">ACLC College Tacloban - Fatima Campus</span>
                 <span class="page-label">Student Dashboard</span>
@@ -55,9 +53,25 @@ $student_name = $_SESSION['user_name'];
                 <button class="dashboard-shortcut" type="button" id="showStudentQr" aria-haspopup="dialog" aria-controls="studentQrModal">
                     <i class="fa-solid fa-qrcode" aria-hidden="true"></i> My QR code
                 </button>
-                <a class="dashboard-shortcut primary" href="index.php#campusEventsTitle"><i class="fa-solid fa-calendar-days"></i> Events calendar</a>
+                <a class="dashboard-shortcut primary" href="#studentCampusCalendar"><i class="fa-solid fa-calendar-days"></i> Events calendar</a>
                 <a class="dashboard-shortcut" href="index.php"><i class="fa-solid fa-house"></i> Landing page</a>
             </div>
+        </section>
+        <section class="student-campus-calendar" id="studentCampusCalendar" aria-labelledby="studentCampusEventsTitle">
+            <div class="student-campus-calendar-heading">
+                <div>
+                    <span class="dashboard-eyebrow"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Campus calendar</span>
+                    <h2 id="studentCampusEventsTitle">Upcoming campus events</h2>
+                </div>
+                <i class="fa-solid fa-calendar-check student-campus-calendar-icon" aria-hidden="true"></i>
+            </div>
+            <div class="public-calendar-toolbar">
+                <button type="button" id="publicCalPrev" aria-label="Previous month"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+                <strong id="publicCalMonth"></strong>
+                <button type="button" id="publicCalNext" aria-label="Next month"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+            </div>
+            <div class="public-calendar" id="publicCalendar" aria-label="Campus events calendar"></div>
+            <div class="public-calendar-events" id="publicCalendarEvents" aria-live="polite"><p>Select a date to see its events.</p></div>
         </section>
         <section class="student-proposals" id="studentProposals" aria-labelledby="studentProposalsTitle">
             <div class="student-proposals-heading">
@@ -156,18 +170,19 @@ $student_name = $_SESSION['user_name'];
     </div>
 
     <!-- AI Chatbot -->
-    <button class="chatbot-fab" id="chatbotToggle" title="Campus Assistant">
-        <i class="fa-solid fa-robot"></i>
+    <button class="chatbot-fab chatbot-fab-labeled" id="chatbotToggle" type="button" title="Click here to open chat for assistance" aria-label="Click here to open chat for assistance" aria-controls="chatbotPanel" aria-expanded="false">
+        <i class="fa-solid fa-robot" aria-hidden="true"></i>
+        <span class="chatbot-fab-label">Click here to open chat for assistance</span>
     </button>
 
-    <div class="chatbot-panel" id="chatbotPanel">
+    <div class="chatbot-panel" id="chatbotPanel" role="region" aria-label="Campus Assistant chat" aria-hidden="true">
         <div class="chatbot-header">
             <div class="chatbot-title">
                 <i class="fa-solid fa-robot"></i>
                 <span>Campus Assistant</span>
             </div>
-            <button class="chatbot-close" id="chatbotClose">
-                <i class="fa-solid fa-xmark"></i>
+            <button class="chatbot-close" id="chatbotClose" type="button" aria-label="Minimize Campus Assistant">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
             </button>
         </div>
         <div class="chatbot-messages" id="chatbotMessages">
@@ -187,10 +202,11 @@ $student_name = $_SESSION['user_name'];
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
-    <script src="js/event-tools.js"></script>
+    <script src="js/event-tools.js?v=<?= filemtime(__DIR__ . '/js/event-tools.js') ?>"></script>
     <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.3/dist/mqtt.min.js"></script>
     <script src="js/mqtt-realtime.js"></script>
-    <script src="js/student-events.js"></script>
+    <script src="js/events-calendar.js?v=<?= filemtime(__DIR__ . '/js/events-calendar.js') ?>"></script>
+    <script src="js/student-events.js?v=<?= filemtime(__DIR__ . '/js/student-events.js') ?>"></script>
     <script src="js/student-proposals.js"></script>
     <script src="js/account-notifications.js"></script>
     <div class="action-loader" id="actionLoader" role="status" aria-live="polite" aria-hidden="true">

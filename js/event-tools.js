@@ -14,20 +14,33 @@
             const response = await fetch(`auth/event_attendees.php?event_id=${encodeURIComponent(eventId)}`);
             const data = await response.json();
             if (!response.ok || !data.success) throw new Error(data.message || 'Could not load attendees.');
-            const counts = { attended: 0, registered: 0, absent: 0, unavailable: 0 };
+            const counts = { attended: 0, registered: 0, absent: 0, unavailable: 0, late: 0, checkedOut: 0 };
             data.data.forEach(person => counts[person.attendance_status] = (counts[person.attendance_status] || 0) + 1);
+            data.data.forEach(person => {
+                if (person.is_late) counts.late++;
+                if (person.checked_out_at) counts.checkedOut++;
+            });
+            const formatTimestamp = value => value
+                ? new Date(String(value).replace(' ', 'T')).toLocaleString('en-PH')
+                : '—';
             host.innerHTML = `<section class="attendance-roster">
                 <div class="attendance-summary">
                     <span><strong>${counts.attended}</strong> attended</span>
                     <span><strong>${counts.registered}</strong> not checked in</span>
                     <span><strong>${counts.absent}</strong> absent</span>
                     <span><strong>${counts.unavailable}</strong> unable to attend</span>
+                    <span><strong>${counts.late}</strong> late arrivals</span>
+                    <span><strong>${counts.checkedOut}</strong> checked out</span>
                 </div>
-                ${data.data.length ? `<div class="attendance-table-wrap"><table class="attendance-table"><thead><tr><th>Student</th><th>Course · Department</th><th>Attendance</th><th>Check-in</th></tr></thead><tbody>${data.data.map(person => `<tr>
+                ${data.data.length ? `<div class="attendance-table-wrap"><table class="attendance-table"><thead><tr><th>Student</th><th>Course · Department</th><th>Attendance</th><th>Time in</th><th>Arrival</th><th>Late reason</th><th>Time out</th><th>Departure</th></tr></thead><tbody>${data.data.map(person => `<tr>
                     <td>${escapeHtml(person.full_name)} <small>${escapeHtml(person.school_id)}</small></td>
                     <td>${escapeHtml(person.course || '—')} · ${escapeHtml(person.department || 'Department not set')}</td>
                     <td><span class="attendance-badge attendance-${escapeHtml(person.attendance_status)}">${escapeHtml(person.attendance_status)}</span></td>
-                    <td>${person.checked_in_at ? escapeHtml(new Date(person.checked_in_at).toLocaleString('en-PH')) : '—'}</td>
+                    <td>${escapeHtml(formatTimestamp(person.checked_in_at))}</td>
+                    <td>${person.checked_in_at ? `<span class="attendance-badge ${person.is_late ? 'attendance-late' : 'attendance-on-time'}">${person.is_late ? 'Late' : 'On time'}</span>` : '—'}</td>
+                    <td>${person.is_late ? escapeHtml(person.late_reason || '—') : '—'}</td>
+                    <td>${escapeHtml(formatTimestamp(person.checked_out_at))}</td>
+                    <td>${person.checked_out_at ? `<span class="attendance-badge ${person.is_early_departure ? 'attendance-early' : 'attendance-on-time'}">${person.is_early_departure ? 'Left early' : 'On time'}</span>` : person.checked_in_at ? 'Pending' : '—'}</td>
                 </tr>`).join('')}</tbody></table></div>` : '<p class="empty-attendance">No students were in the target group when this event was approved.</p>'}
             </section>`;
         } catch (error) {
@@ -42,17 +55,21 @@
         }
         const overlay = document.createElement('div');
         overlay.className = 'modal-overlay active scanner-overlay';
-        overlay.innerHTML = `<div class="modal-box scanner-box"><button type="button" class="modal-close scanner-close" aria-label="Close QR scanner"><i class="fa-solid fa-xmark"></i></button><h2 class="modal-title">Scan attendee QR</h2><p class="modal-subtitle">Allow camera access and scan the student’s personal or event QR code.</p><div id="eventQrReader"></div><div class="scanner-controls"><button type="button" class="action-btn scanner-retry-btn" hidden><i class="fa-solid fa-rotate-right"></i> Retry live camera</button><button type="button" class="action-btn scanner-photo-btn" hidden><i class="fa-solid fa-camera"></i> Use camera or photo</button></div><input class="scanner-photo-input" type="file" accept="image/*" capture="environment"><div class="modal-error scanner-message" role="status" aria-live="polite"></div></div>`;
+        overlay.innerHTML = `<div class="modal-box scanner-box"><button type="button" class="modal-close scanner-close" aria-label="Close QR scanner"><i class="fa-solid fa-xmark"></i></button><h2 class="modal-title">Scan attendee QR</h2><p class="modal-subtitle">Scan once on arrival and again when the student leaves. Late arrivals need a reason; check-outs do not.</p><div id="eventQrReader"></div><div class="scanner-controls"><button type="button" class="action-btn scanner-next-btn" hidden><i class="fa-solid fa-qrcode"></i> Scan next attendee</button><button type="button" class="action-btn scanner-retry-btn" hidden><i class="fa-solid fa-rotate-right"></i> Retry live camera</button><button type="button" class="action-btn scanner-photo-btn" hidden><i class="fa-solid fa-camera"></i> Use camera or photo</button></div><form class="scanner-late-reason" hidden><label>Reason for late arrival<textarea name="late_reason" rows="3" maxlength="500" required></textarea></label><div class="scanner-late-reason-actions"><button type="submit" class="action-btn">Record late check-in</button><button type="button" class="action-btn scanner-late-cancel">Cancel</button></div></form><input class="scanner-photo-input" type="file" accept="image/*" capture="environment"><div class="modal-error scanner-message" role="status" aria-live="polite"></div></div>`;
         document.body.appendChild(overlay);
         document.body.style.overflow = 'hidden';
         document.body.classList.add('scanner-open');
         const scanner = new Html5Qrcode('eventQrReader');
         const retryButton = overlay.querySelector('.scanner-retry-btn');
         const photoButton = overlay.querySelector('.scanner-photo-btn');
+        const nextButton = overlay.querySelector('.scanner-next-btn');
         const photoInput = overlay.querySelector('.scanner-photo-input');
+        const lateReasonForm = overlay.querySelector('.scanner-late-reason');
+        const lateReasonField = lateReasonForm.elements.late_reason;
+        const lateReasonDescription = lateReasonForm.querySelector('label');
         let stopped = false;
         let submitting = false;
-        let completed = false;
+        let pendingLateToken = '';
         let cameraStartPromise = null;
         const close = async () => {
             if (stopped) return;
@@ -68,12 +85,13 @@
         };
         overlay.querySelector('.scanner-close').addEventListener('click', close);
         overlay.addEventListener('click', event => { if (event.target === overlay) close(); });
-        const handleDecoded = async decoded => {
-            if (stopped || submitting || completed) return;
+        const handleDecoded = async (decoded, lateReason = '') => {
+            if (stopped || submitting) return;
             submitting = true;
             const form = new FormData();
             form.append('token', decoded.trim());
             form.append('event_id', eventId);
+            if (lateReason) form.append('late_reason', lateReason);
             try {
                 const response = await fetch('auth/scan_event_qr.php', { method: 'POST', body: form });
                 const data = await response.json();
@@ -82,9 +100,21 @@
                 status.classList.add('visible');
                 if (data.details) {
                     const details = data.details;
-                    const detailCard = document.createElement('section');
-                    detailCard.className = 'scan-attendee-details';
-                    const dateTime = value => new Date(value).toLocaleString('en-PH');
+                    let detailCard = overlay.querySelector('.scan-attendee-details');
+                    if (!detailCard) {
+                        detailCard = document.createElement('section');
+                        detailCard.className = 'scan-attendee-details';
+                        overlay.querySelector('.scanner-box').appendChild(detailCard);
+                    }
+                    const dateTime = value => value
+                        ? new Date(String(value).replace(' ', 'T')).toLocaleString('en-PH')
+                        : '—';
+                    const arrivalStatus = details.checked_in_at
+                        ? (details.is_late ? 'Late' : 'On time')
+                        : (details.is_late ? 'Late arrival' : 'Not checked in');
+                    const departureStatus = details.checked_out_at
+                        ? (details.is_early_departure ? 'Left early' : 'On time')
+                        : 'Not checked out';
                     detailCard.innerHTML = `<h3>${escapeHtml(details.full_name)}</h3>
                         ${details.id_photo ? `<img class="scan-id-photo" src="${escapeHtml(details.id_photo)}" alt="ID photo of ${escapeHtml(details.full_name)}">` : '<p class="scan-no-photo">No ID photo on file.</p>'}
                         <dl><dt>USN</dt><dd>${escapeHtml(details.usn)}</dd>
@@ -92,29 +122,69 @@
                         <dt>Program</dt><dd>${escapeHtml(details.program || '—')}</dd>
                         <dt>Adviser</dt><dd>${escapeHtml(details.adviser || '—')}</dd>
                         <dt>Event</dt><dd>${escapeHtml(details.event_name)}</dd>
-                        <dt>Validity period</dt><dd>${escapeHtml(dateTime(details.valid_from))} – ${escapeHtml(dateTime(details.valid_until))}</dd></dl>`;
-                    const previousDetails = overlay.querySelector('.scan-attendee-details');
-                    if (previousDetails) previousDetails.replaceWith(detailCard);
-                    else overlay.querySelector('.scanner-box').appendChild(detailCard);
+                        <dt>Next action</dt><dd>${escapeHtml(details.next_action === 'check_out' ? 'Check-out' : details.next_action === 'complete' ? 'Complete' : 'Check-in')}</dd>
+                        <dt>Time in</dt><dd>${escapeHtml(dateTime(details.checked_in_at))}</dd>
+                        <dt>Arrival</dt><dd>${escapeHtml(arrivalStatus)}</dd>
+                        <dt>Late reason</dt><dd>${escapeHtml(details.late_reason || '—')}</dd>
+                        <dt>Time out</dt><dd>${escapeHtml(dateTime(details.checked_out_at))}</dd>
+                        <dt>Departure</dt><dd>${escapeHtml(departureStatus)}</dd>
+                        <dt>Check-in window</dt><dd>${escapeHtml(dateTime(details.valid_from))} – ${escapeHtml(dateTime(details.valid_until))}</dd></dl>`;
+                }
+                if (data.needs_late_reason) {
+                    try { await scanner.stop(); } catch {}
+                    overlay.querySelector('#eventQrReader').hidden = true;
+                    nextButton.hidden = true;
+                    pendingLateToken = decoded.trim();
+                    lateReasonDescription.firstChild.textContent = `${data.details?.full_name || 'This student'} arrived after the event start. Enter a reason for the late arrival.`;
+                    lateReasonField.value = '';
+                    lateReasonForm.hidden = false;
+                    lateReasonField.focus();
+                    return;
                 }
                 if (data.success) {
-                    completed = true;
                     try {
                         await scanner.stop();
                     } catch {
                         status.textContent += ' Close the scanner manually if the camera stays on.';
                     }
                     overlay.querySelector('#eventQrReader').hidden = true;
+                    nextButton.hidden = false;
                     await showRoster(eventId, host);
+                } else if (lateReason) {
+                    nextButton.hidden = false;
                 }
             } catch {
                 const status = overlay.querySelector('.scanner-message');
-                status.textContent = 'Could not submit the check-in. Try again.';
+                status.textContent = 'Could not record attendance. Try again.';
                 status.classList.add('visible');
+                if (lateReason) nextButton.hidden = false;
             } finally {
                 submitting = false;
             }
         };
+        lateReasonForm.addEventListener('submit', event => {
+            event.preventDefault();
+            const reason = lateReasonField.value.trim();
+            if (!reason) {
+                lateReasonField.setCustomValidity('Please enter a reason for the late arrival.');
+                lateReasonField.reportValidity();
+                return;
+            }
+            lateReasonField.setCustomValidity('');
+            const token = pendingLateToken;
+            pendingLateToken = '';
+            lateReasonForm.hidden = true;
+            if (token) handleDecoded(token, reason);
+        });
+        lateReasonField.addEventListener('input', () => lateReasonField.setCustomValidity(''));
+        lateReasonForm.querySelector('.scanner-late-cancel').addEventListener('click', () => {
+            pendingLateToken = '';
+            lateReasonForm.hidden = true;
+            nextButton.hidden = false;
+            const status = overlay.querySelector('.scanner-message');
+            status.textContent = 'Late check-in was not recorded. Scan again when ready.';
+            status.classList.add('visible');
+        });
         photoButton.addEventListener('click', () => photoInput.click());
         photoInput.addEventListener('change', async () => {
             const image = photoInput.files?.[0];
@@ -185,6 +255,8 @@
             photoButton.hidden = false;
         };
         const tryStartingCamera = () => {
+            overlay.querySelector('#eventQrReader').hidden = false;
+            nextButton.hidden = true;
             retryButton.hidden = true;
             const status = overlay.querySelector('.scanner-message');
             status.textContent = 'Starting camera…';
@@ -192,6 +264,7 @@
             cameraStartPromise = startLiveCamera().catch(showCameraError);
             return cameraStartPromise;
         };
+        nextButton.addEventListener('click', tryStartingCamera);
         retryButton.addEventListener('click', tryStartingCamera);
         tryStartingCamera();
     }
@@ -216,7 +289,8 @@
                 if (event.status !== 'approved' || !Number(event.can_scan)) return false;
                 const startsAt = new Date(`${event.date_of_use}T${event.time_start}`);
                 const endsAt = new Date(`${event.date_of_use}T${event.time_end}`);
-                return now >= new Date(startsAt.getTime() - 30 * 60 * 1000) && now <= endsAt;
+                const checkInWindow = now >= new Date(startsAt.getTime() - 30 * 60 * 1000) && now <= endsAt;
+                return checkInWindow || Number(event.pending_checkout_count) > 0;
             });
             if (!eligible.length) {
                 alert('There are no events available for QR attendance scanning right now.');
@@ -261,14 +335,16 @@
                 : category === 'history' ? 'History' : 'Hosted';
         const audience = event.target_course || event.target_department || 'All students';
         const searchText = `${event.event_name} ${event.venue_name} ${event.target_course || ''} ${event.target_department || ''} ${event.host_name || ''}`.toLowerCase();
+        const canScanNow = category === 'ongoing'
+            || (category === 'history' && Number(event.pending_checkout_count) > 0);
         const attendanceActions = event.status === 'approved'
-            ? `${Number(event.can_manage_scanners) ? `<button class="action-btn" data-manage-scanners="${eventId}"><i class="fa-solid fa-user-shield"></i> Manage scanners</button>` : ''}<button class="action-btn" data-roster="${eventId}"><i class="fa-solid fa-users"></i> View attendance</button>${category === 'ongoing' && Number(event.can_scan) ? `<button class="action-btn primary-scan-btn" data-scan="${eventId}"><i class="fa-solid fa-camera"></i> Scan QR</button>` : ''}`
+            ? `${Number(event.can_manage_scanners) ? `<button class="action-btn" data-manage-scanners="${eventId}"><i class="fa-solid fa-user-shield"></i> Manage scanners</button>` : ''}<button class="action-btn" data-roster="${eventId}"><i class="fa-solid fa-users"></i> View attendance</button>${canScanNow && Number(event.can_scan) ? `<button class="action-btn primary-scan-btn" data-scan="${eventId}"><i class="fa-solid fa-camera"></i> ${category === 'history' ? 'Scan check-out' : 'Scan QR'}</button>` : ''}`
             : '';
         const rejection = event.status === 'rejected'
             ? `<div class="event-rejection-reason"><strong>Reason</strong><span>${escapeHtml(event.rejection_reason || 'No reason provided.')}</span></div>`
             : '';
         const attendanceStats = event.status === 'approved'
-            ? `<div class="hosted-event-stats"><span><strong>${Number(event.attendee_count || 0)}</strong> students</span><span><strong>${Number(event.attended_count || 0)}</strong> attended</span><span><strong>${Number(event.not_checked_in_count || 0)}</strong> not checked in</span><span><strong>${Number(event.absent_count || 0)}</strong> absent</span><span><strong>${Number(event.unavailable_count || 0)}</strong> unable to attend</span></div>`
+            ? `<div class="hosted-event-stats"><span><strong>${Number(event.attendee_count || 0)}</strong> students</span><span><strong>${Number(event.attended_count || 0)}</strong> attended</span><span><strong>${Number(event.late_count || 0)}</strong> late</span><span><strong>${Number(event.checked_out_count || 0)}</strong> checked out</span><span><strong>${Number(event.pending_checkout_count || 0)}</strong> pending check-out</span><span><strong>${Number(event.not_checked_in_count || 0)}</strong> not checked in</span><span><strong>${Number(event.absent_count || 0)}</strong> absent</span><span><strong>${Number(event.unavailable_count || 0)}</strong> unable to attend</span></div>`
             : '';
 
         return `<article class="hosted-event-card" data-search="${escapeHtml(searchText)}">

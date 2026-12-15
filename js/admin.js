@@ -158,7 +158,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ── Tab switching ──
-    const noFilterTabs = ['schedule', 'events', 'teachers', 'students', 'student-proposals'];
+    const noFilterTabs = ['schedule', 'facility-schedules', 'events', 'teachers', 'students', 'student-proposals'];
 
     tabBtns.forEach(btn => {
             btn.addEventListener('click', async () => {
@@ -204,6 +204,7 @@ document.addEventListener('DOMContentLoaded', () => {
             approved: loadReservations,
             rejected: loadReservations,
             schedule: loadSchedule,
+            'facility-schedules': () => FacilityScheduleAdmin.render(tabContent),
             events: () => EventTools.renderEvents(tabContent),
             teachers: loadTeachers,
             students: loadStudents,
@@ -1114,8 +1115,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ── Chatbot ──
-    chatbotToggle.addEventListener('click', () => chatbotPanel.classList.toggle('active'));
-    chatbotClose.addEventListener('click',  () => chatbotPanel.classList.remove('active'));
+    const setChatbotOpen = isOpen => {
+        chatbotPanel.classList.toggle('active', isOpen);
+        chatbotPanel.setAttribute('aria-hidden', String(!isOpen));
+        chatbotToggle.setAttribute('aria-expanded', String(isOpen));
+        chatbotToggle.setAttribute('aria-label', isOpen ? 'Minimize Campus Assistant' : 'Click here to open chat for assistance');
+        chatbotToggle.title = isOpen ? 'Minimize Campus Assistant' : 'Click here to open chat for assistance';
+        chatbotToggle.querySelector('.chatbot-fab-label').textContent = isOpen
+            ? 'Minimize chat'
+            : 'Click here to open chat for assistance';
+    };
+
+    setChatbotOpen(false);
+    chatbotToggle.addEventListener('click', () => setChatbotOpen(!chatbotPanel.classList.contains('active')));
+    chatbotClose.addEventListener('click', () => {
+        setChatbotOpen(false);
+        chatbotToggle.focus();
+    });
 
     const chatHeader = document.querySelector('.chatbot-header');
     let isDragging = false, dragOffsetX = 0, dragOffsetY = 0;

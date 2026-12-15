@@ -15,6 +15,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const [hour, minute] = value.split(':');
         return `${Number(hour) % 12 || 12}:${minute} ${Number(hour) >= 12 ? 'PM' : 'AM'}`;
     };
+    const displayTimestamp = value => value
+        ? new Date(String(value).replace(' ', 'T')).toLocaleString('en-PH')
+        : '—';
 
     function render() {
         const visible = events.filter(event => activeHistory === 'upcoming'
@@ -34,7 +37,9 @@ document.addEventListener('DOMContentLoaded', () => {
         content.innerHTML = visible.map(event => {
             const canAttend = Number(event.is_attendee) && (event.history_state === 'upcoming' || event.history_state === 'ongoing');
             const eventEnded = new Date(`${event.date_of_use}T${event.time_end}`) < new Date();
-            const qrIsActive = canAttend && event.attendance_status === 'registered' && !eventEnded;
+            const canCheckInWithQr = canAttend && event.attendance_status === 'registered' && !eventEnded;
+            const canCheckOutWithQr = event.attendance_status === 'attended' && event.checked_in_at && !event.checked_out_at;
+            const qrIsActive = canCheckInWithQr || canCheckOutWithQr;
             const qrId = `event-qr-${Number(event.event_id)}`;
             const statusLabel = event.history_state === 'ongoing' ? 'On-going'
                 : event.history_state === 'upcoming' ? 'Pre-booked'
@@ -44,9 +49,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? `<div class="event-qr-wrap ${qrIsActive ? '' : 'event-qr-archived'}">
                     <div class="event-qr" id="${qrId}" data-token="${escapeHtml(event.qr_token)}"></div>
                     <span>${qrIsActive
-                        ? 'Show this QR code to an authorized event scanner.'
+                        ? canCheckOutWithQr
+                            ? 'Show this QR code to an authorized scanner when you leave to check out.'
+                            : 'Show this QR code to an authorized scanner when you arrive to check in.'
                         : eventEnded || event.attendance_status === 'attended'
-                            ? 'Read-only event pass. This QR expired when the event ended or your attendance was recorded.'
+                            ? 'Read-only event pass. Check-in has ended or your time in and time out have both been recorded.'
                             : 'Read-only event pass. It cannot check you in while your RSVP is marked unable to attend.'}</span>
                 </div>`
                 : '';
@@ -54,9 +61,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? `<button class="action-btn unavailable-btn" data-unavailable="${Number(event.event_id)}"><i class="fa-solid fa-circle-xmark"></i> I can’t attend</button>`
                 : event.attendance_status === 'unavailable'
                     ? `<button class="action-btn" data-register="${Number(event.event_id)}"><i class="fa-solid fa-rotate-left"></i> I can attend</button>` : '';
-            const scanAction = event.history_state === 'ongoing' && Number(event.can_scan)
-                ? `<button class="action-btn primary-scan-btn" data-scan="${Number(event.event_id)}"><i class="fa-solid fa-camera"></i> Scan attendance</button><div class="hosted-event-roster" id="student-event-roster-${Number(event.event_id)}" hidden></div>`
+            const canScanForCheckout = event.history_state === 'attended' && event.checked_in_at && !event.checked_out_at;
+            const scanAction = (event.history_state === 'ongoing' || canScanForCheckout) && Number(event.can_scan)
+                ? `<button class="action-btn primary-scan-btn" data-scan="${Number(event.event_id)}"><i class="fa-solid fa-camera"></i> ${canScanForCheckout ? 'Scan check-out' : 'Scan attendance'}</button><div class="hosted-event-roster" id="student-event-roster-${Number(event.event_id)}" hidden></div>`
                 : '';
+            const attendanceTimes = [
+                event.checked_in_at ? `<span><i class="fa-solid fa-circle-check"></i> Checked in ${escapeHtml(displayTimestamp(event.checked_in_at))}</span>` : '',
+                event.checked_in_at ? `<span>${event.is_late ? 'Late arrival' : 'On-time arrival'}</span>` : '',
+                event.is_late && event.late_reason ? `<span>Late reason: ${escapeHtml(event.late_reason)}</span>` : '',
+                event.checked_in_at && !event.checked_out_at ? '<span>Time out pending</span>' : '',
+                event.checked_out_at ? `<span><i class="fa-solid fa-right-from-bracket"></i> Checked out ${escapeHtml(displayTimestamp(event.checked_out_at))}</span>` : '',
+                event.checked_out_at ? `<span>${event.is_early_departure ? 'Left early' : 'Completed event'}</span>` : '',
+            ].filter(Boolean).join('');
 
             return `<article class="request-card event-history-card">
                 <div class="card-left">
@@ -65,7 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="card-event">${escapeHtml(event.venue_name)} · Hosted by ${escapeHtml(event.host_name)}${event.target_department ? ` · ${escapeHtml(event.target_department)}` : ''}</div>
                     <div class="card-meta"><span><i class="fa-solid fa-calendar"></i> ${escapeHtml(displayDate(event.date_of_use))}</span>
                     <span><i class="fa-solid fa-clock"></i> ${escapeHtml(displayTime(event.time_start))} – ${escapeHtml(displayTime(event.time_end))}</span>
-                    ${event.attendance_status === 'attended' && event.checked_in_at ? `<span><i class="fa-solid fa-circle-check"></i> Checked in ${escapeHtml(new Date(event.checked_in_at).toLocaleString('en-PH'))}</span>` : ''}</div>
+                    ${attendanceTimes}</div>
                     ${Number(event.is_attendee) ? `<div class="event-pass-details">
                         <span><strong>Student:</strong> ${escapeHtml(event.student_name)}</span>
                         <span><strong>USN:</strong> ${escapeHtml(event.student_usn)}</span>
@@ -219,6 +235,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const chatSend = document.getElementById('chatbotSend');
     const chatMessages = document.getElementById('chatbotMessages');
     if (chatPanel && chatToggle && chatInput && chatSend && chatMessages) {
+        const setChatOpen = isOpen => {
+            chatPanel.classList.toggle('active', isOpen);
+            chatPanel.setAttribute('aria-hidden', String(!isOpen));
+            chatToggle.setAttribute('aria-expanded', String(isOpen));
+            chatToggle.setAttribute('aria-label', isOpen ? 'Minimize Campus Assistant' : 'Click here to open chat for assistance');
+            chatToggle.title = isOpen ? 'Minimize Campus Assistant' : 'Click here to open chat for assistance';
+            chatToggle.querySelector('.chatbot-fab-label').textContent = isOpen
+                ? 'Minimize chat'
+                : 'Click here to open chat for assistance';
+        };
+
+        setChatOpen(false);
+
         const appendChat = (text, sender) => {
             const message = document.createElement('div');
             message.className = `chat-msg ${sender}`;
@@ -250,8 +279,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 chatInput.focus();
             }
         };
-        chatToggle.addEventListener('click', () => chatPanel.classList.toggle('active'));
-        if (chatClose) chatClose.addEventListener('click', () => chatPanel.classList.remove('active'));
+        chatToggle.addEventListener('click', () => setChatOpen(!chatPanel.classList.contains('active')));
+        if (chatClose) {
+            chatClose.addEventListener('click', () => {
+                setChatOpen(false);
+                chatToggle.focus();
+            });
+        }
         chatSend.addEventListener('click', sendMessage);
         chatInput.addEventListener('keydown', event => { if (event.key === 'Enter') sendMessage(); });
     }

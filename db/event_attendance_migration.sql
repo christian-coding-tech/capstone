@@ -17,6 +17,8 @@ CREATE TABLE event_attendees (
     invite_read TINYINT(1) NOT NULL DEFAULT 0,
     invited_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     checked_in_at DATETIME DEFAULT NULL,
+    checked_out_at DATETIME DEFAULT NULL,
+    late_reason VARCHAR(500) DEFAULT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     UNIQUE KEY unique_event_attendee (reservation_id, user_id),

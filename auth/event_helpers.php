@@ -1,4 +1,14 @@
 <?php
+function campusEventDateTime(string $value): DateTimeImmutable
+{
+    return new DateTimeImmutable($value, new DateTimeZone('Asia/Manila'));
+}
+
+function campusEventNow(): DateTimeImmutable
+{
+    return new DateTimeImmutable('now', new DateTimeZone('Asia/Manila'));
+}
+
 function ensureUserQrCode(PDO $pdo, int $userId): string
 {
     $query = $pdo->prepare('SELECT qr_token FROM user_qr_codes WHERE user_id = ?');
@@ -59,11 +69,13 @@ function seedEventAttendees(PDO $pdo, ?int $reservationId = null): void
         $markSeeded->execute([$event['id']]);
     }
 
-    $pdo->exec("UPDATE event_attendees ea
+    $absentCutoff = campusEventNow()->format('Y-m-d H:i:s');
+    $markAbsent = $pdo->prepare("UPDATE event_attendees ea
         JOIN reservations r ON r.id = ea.reservation_id
         SET ea.attendance_status = 'absent'
         WHERE ea.attendance_status = 'registered'
-          AND TIMESTAMP(r.date_of_use, r.time_end) < NOW()");
+          AND TIMESTAMP(r.date_of_use, r.time_end) < ?");
+    $markAbsent->execute([$absentCutoff]);
 }
 
 function eventRoleAllowed(PDO $pdo, int $reservationId, array $session): bool

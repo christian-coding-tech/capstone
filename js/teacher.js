@@ -475,8 +475,23 @@ document.addEventListener('DOMContentLoaded', () => {
     printModal.addEventListener('click', e => { if (e.target === printModal) closeModal(printModal); });
 
     // ── Chatbot ──
-    chatbotToggle.addEventListener('click', () => chatbotPanel.classList.toggle('active'));
-    chatbotClose.addEventListener('click',  () => chatbotPanel.classList.remove('active'));
+    const setChatbotOpen = isOpen => {
+        chatbotPanel.classList.toggle('active', isOpen);
+        chatbotPanel.setAttribute('aria-hidden', String(!isOpen));
+        chatbotToggle.setAttribute('aria-expanded', String(isOpen));
+        chatbotToggle.setAttribute('aria-label', isOpen ? 'Minimize Campus Assistant' : 'Click here to open chat for assistance');
+        chatbotToggle.title = isOpen ? 'Minimize Campus Assistant' : 'Click here to open chat for assistance';
+        chatbotToggle.querySelector('.chatbot-fab-label').textContent = isOpen
+            ? 'Minimize chat'
+            : 'Click here to open chat for assistance';
+    };
+
+    setChatbotOpen(false);
+    chatbotToggle.addEventListener('click', () => setChatbotOpen(!chatbotPanel.classList.contains('active')));
+    chatbotClose.addEventListener('click', () => {
+        setChatbotOpen(false);
+        chatbotToggle.focus();
+    });
 
     const chatHeader = document.querySelector('.chatbot-header');
     let isDragging = false;

@@ -29,9 +29,9 @@ try {
         exit;
     }
 
-    $startsAt = new DateTimeImmutable($attendee['date_of_use'] . ' ' . $attendee['time_start']);
-    $endsAt = new DateTimeImmutable($attendee['date_of_use'] . ' ' . $attendee['time_end']);
-    $now = new DateTimeImmutable();
+    $startsAt = campusEventDateTime($attendee['date_of_use'] . ' ' . $attendee['time_start']);
+    $endsAt = campusEventDateTime($attendee['date_of_use'] . ' ' . $attendee['time_end']);
+    $now = campusEventNow();
     if ($now < $startsAt || $now > $endsAt) {
         echo json_encode(['success' => false, 'message' => 'RSVP changes are only available before or during the event.']);
         exit;

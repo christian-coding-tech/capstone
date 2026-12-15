@@ -62,12 +62,14 @@ aclc_campus.sql        Database schema with retained account and venue records
 ### Event attendance feature
 
 - Existing databases imported from an older starter dump may run `db/clean_seed_activity_migration.sql` once to remove only the exact sample feedback, reservation, and admin-state rows. It never deletes user accounts or venue records. Fresh imports already omit sample activity.
+- Existing databases should run `db/facility_schedule_migration.sql` once to add editable facility schedules, required-reason change history, CSV imports, and admin-managed event calendar links. Fresh imports from `aclc_campus.sql` include these tables and a Room 101 demonstration schedule. Schedule CSV files use `facility,title,day,start_time,end_time` columns with optional `details`.
 - On an existing database, run `db/event_attendance_migration.sql` once before using the event features, followed by `db/event_qr_authorization_migration.sql` to add personal QR codes, student identity fields, and event scanner authorizations. A fresh database imported from `aclc_campus.sql` already has these tables; do not run either migration on top of that schema.
+- On a database where event attendance is already installed, run `db/event_checkin_checkout_migration.sql` once to add event check-out timestamps and late-arrival reasons. Fresh imports and new installs already include these fields.
 - If `db/event_attendance_migration.sql` was already run before department notifications were added, run `db/department_notifications_migration.sql` once. Do not run it after importing the updated SQL dump.
 - Admins should populate student `course`, `section`, `adviser`, ID photo, and all-account `department` fields (or include the available fields in student CSV files). Reservations can target all students, one course, or a department.
 - Student accounts receive a personal QR code when created. The QR itself contains only a private random token; scanning it for an approved event returns the student's full name, USN, section, program, adviser, ID photo, and the event validity period.
 - Personal ID and event-pass QR codes are generated as 1024×1024 PNGs for clear screen scanning. Existing smaller personal QR images are upgraded automatically when a student dashboard loads.
-- Event-specific student QR passes remain visible as read-only records in Event History after the event; scans are rejected outside the event's valid check-in period.
+- Scanners record check-in and check-out with timestamps. Arrivals after the scheduled start require a reason; check-outs do not. Students can check in from 30 minutes before the event through its end, and checked-in students can check out after the event as well. Event History and the host roster show late arrivals and early departures.
 - Only the event's submitting teacher, an additional authorized active teacher, or an authorized student representative can scan QR codes. Hosts manage additional scanners on their event card. Camera scanning requires HTTPS (or localhost) and camera permission.
 - Authenticated student, teacher/staff, and admin dashboards display an account notification bell for event invitations and proposal workflow updates; visitors do not receive account notifications.
 - On existing databases, run `db/student_proposals_migration.sql` once before deploying student proposal workflows. Fresh imports from `aclc_campus.sql` already include the proposal and notification tables.
@@ -200,6 +202,6 @@ git push -u origin main
 
 - **Database connection failed:** confirm MySQL is running, the database exists, and `db/connection.php` matches your credentials.
 - **Navigation assistant:** facility, event, and demo-profile prompts use local data. Gemini is optional and is only used for questions that need an open-ended answer.
-- **3D model missing:** confirm `ACLC3.glb` is in the project root and that Apache serves it.
+- **3D model missing:** confirm `3D/ACLC_Tacloban(fixed).glb` is present and Apache serves it. This web-ready export corresponds to `3D/ACLC_Tacloban(fixed).blend`.
 - **PHP changes do not appear:** refresh the browser and confirm Apache is serving the current XAMPP directory.
 - **Git rejects a push:** pull with `git pull --rebase origin main`, resolve conflicts, then push again.

@@ -14,7 +14,7 @@ $teacher_name = $_SESSION['user_name'];
     <script src="https://kit.fontawesome.com/8e3a2f28fd.js" crossorigin="anonymous"></script>
     <link rel="stylesheet" href="css/teacher.css">
     <link rel="stylesheet" href="css/dashboard-polish.css?v=<?= filemtime(__DIR__ . '/css/dashboard-polish.css') ?>">
-    <link rel="stylesheet" href="css/system-ui.css?v=20261112-3">
+    <link rel="stylesheet" href="css/system-ui.css?v=<?= filemtime(__DIR__ . '/css/system-ui.css') ?>">
     <link rel="stylesheet" href="css/action-loading.css">
     <title>Teacher Dashboard — ACLC Fatima</title>
 </head>
@@ -23,9 +23,7 @@ $teacher_name = $_SESSION['user_name'];
     <!-- Header -->
     <header class="dashboard-header">
         <div class="header-left">
-            <div class="school-logo">
-                <i class="fa-solid fa-school"></i>
-            </div>
+            <img class="school-logo" src="img/logo.jpg" alt="">
             <div class="header-titles">
                 <span class="school-name">ACLC College Tacloban - Fatima Campus</span>
                 <span class="page-label">Teacher &amp; Staff Dashboard</span>
@@ -224,18 +222,19 @@ $teacher_name = $_SESSION['user_name'];
     </div>
 
     <!-- AI Chatbot -->
-    <button class="chatbot-fab" id="chatbotToggle" title="Campus Assistant">
-        <i class="fa-solid fa-robot"></i>
+    <button class="chatbot-fab chatbot-fab-labeled" id="chatbotToggle" type="button" title="Click here to open chat for assistance" aria-label="Click here to open chat for assistance" aria-controls="chatbotPanel" aria-expanded="false">
+        <i class="fa-solid fa-robot" aria-hidden="true"></i>
+        <span class="chatbot-fab-label">Click here to open chat for assistance</span>
     </button>
 
-    <div class="chatbot-panel" id="chatbotPanel">
+    <div class="chatbot-panel" id="chatbotPanel" role="region" aria-label="Campus Assistant chat" aria-hidden="true">
         <div class="chatbot-header">
             <div class="chatbot-title">
                 <i class="fa-solid fa-robot"></i>
                 <span>Campus Assistant</span>
             </div>
-            <button class="chatbot-close" id="chatbotClose">
-                <i class="fa-solid fa-xmark"></i>
+            <button class="chatbot-close" id="chatbotClose" type="button" aria-label="Minimize Campus Assistant">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
             </button>
         </div>
         <div class="chatbot-messages" id="chatbotMessages">
@@ -254,7 +253,7 @@ $teacher_name = $_SESSION['user_name'];
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
-    <script src="js/event-tools.js"></script>
+    <script src="js/event-tools.js?v=<?= filemtime(__DIR__ . '/js/event-tools.js') ?>"></script>
     <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.3/dist/mqtt.min.js"></script>
     <script src="js/mqtt-realtime.js"></script>
     <script src="js/account-notifications.js"></script>
@@ -270,6 +269,6 @@ $teacher_name = $_SESSION['user_name'];
     <script src="js/action-loading.js"></script>
     <script src="js/release-announcement.js"></script>
     <script src="js/page-transition.js"></script>
-    <script src="js/teacher.js"></script>
+    <script src="js/teacher.js?v=<?= filemtime(__DIR__ . '/js/teacher.js') ?>"></script>
 </body>
 </html>

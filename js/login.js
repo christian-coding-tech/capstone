@@ -46,6 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function closeModelModal() {
         exitNavMode();
+        window.dispatchEvent(new Event('campus:model-close'));
         closeModal(modelModal);
         modelToggle.setAttribute('aria-expanded', 'false');
         modelToggle.focus();
@@ -175,6 +176,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ── Navigation Mode ──
     // ══════════════════════════════════════
     const navPanel    = document.getElementById('navChatbotPanel');
+    const navExperience = navPanel.closest('.model-experience');
     const navMessages = document.getElementById('navChatbotMessages');
     const navInput    = document.getElementById('navChatbotInput');
     const navSend     = document.getElementById('navChatbotSend');
@@ -198,18 +200,18 @@ document.addEventListener('DOMContentLoaded', () => {
         'Gate / Guardhouse'
     ];
 
-    const floors    = ['1st Floor', '2nd Floor', '3rd Floor', '4th Floor', '5th Floor'];
+    const floors    = ['Ground Floor', '2nd Floor', '3rd Floor', '4th Floor', '5th Floor'];
     const destTypes = ['Teacher', 'Room', 'Venue / Place'];
     const roomOptionsByFloor = {
-        '1st Floor': [
-            'Room 101 — Audio Commission Room',
+        'Ground Floor': [
+            'Room 101 — Audio Room Office',
             'Room 102 — College Faculty Room',
             'Room 103 — SHS Faculty Room',
             'Room 104 — Admission Office',
             'Room 105 — Conference Room',
             'Room 106 — Finance Room',
             'Room 107 — School Director Room',
-            'Room 108 — Managing Room',
+            'Room 108 — Managing Director Room',
             'Room 109 — Guidance Office',
             'Room 110 — Classroom 110'
         ],
@@ -232,14 +234,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function getRoomOptions() {
         const floorOptions = roomOptionsByFloor[navState.floor];
-        return floorOptions && floorOptions.length ? floorOptions : allRoomOptions;
+        if (!floorOptions || !floorOptions.length) return allRoomOptions;
+
+        const walkthroughChecker = window.CampusModelViewer && window.CampusModelViewer.hasMappedWalkthroughRoute;
+        if ((navState.floor === 'Ground Floor' || navState.floor === '2nd Floor')
+            && typeof walkthroughChecker === 'function') {
+            return floorOptions.filter(room => walkthroughChecker.call(window.CampusModelViewer, room));
+        }
+        return floorOptions;
     }
 
     // ── Nav helpers ──
     function navAppendMsg(text, sender) {
         const div = document.createElement('div');
         div.className = `chat-msg ${sender}`;
-        div.innerHTML = `<div class="chat-bubble">${text}</div>`;
+        const bubble = document.createElement('div');
+        bubble.className = 'chat-bubble';
+        bubble.textContent = text;
+        div.appendChild(bubble);
         navMessages.appendChild(div);
         navMessages.scrollTop = navMessages.scrollHeight;
         return div;
@@ -261,20 +273,36 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function navShowReplies(options, onSelect) {
         navReplies.innerHTML = '';
+        navReplies.removeAttribute('aria-busy');
         options.forEach(opt => {
             const btn = document.createElement('button');
             btn.className = 'nav-quick-reply-btn';
             btn.textContent = opt;
-            btn.addEventListener('click', () => {
-                navReplies.innerHTML = '';
+            btn.addEventListener('click', async () => {
+                if (btn.disabled) return;
+                navReplies.querySelectorAll('button').forEach(reply => {
+                    reply.disabled = true;
+                });
+                navReplies.setAttribute('aria-busy', 'true');
                 navAppendMsg(opt, 'user');
-                onSelect(opt);
+                try {
+                    await onSelect(opt);
+                } catch (error) {
+                    console.error('Navigation quick reply failed:', error);
+                    navRemoveTyping();
+                    navAppendMsg('I could not complete that choice. Please try again.', 'bot');
+                    navInput.disabled = false;
+                    navShowReplies(options, onSelect);
+                }
             });
             navReplies.appendChild(btn);
         });
     }
 
-    function navClearReplies() { navReplies.innerHTML = ''; }
+    function navClearReplies() {
+        navReplies.innerHTML = '';
+        navReplies.removeAttribute('aria-busy');
+    }
 
     async function navBotSay(text, delay = 800) {
         navShowTyping();
@@ -301,15 +329,31 @@ document.addEventListener('DOMContentLoaded', () => {
         if (navActive) return;
         navActive = true;
         navInput.disabled = false;
-        navPanel.style.display = 'flex';
+        setNavChatOpen(false);
         startNavFlow();
+    }
+
+    function setNavChatOpen(isOpen) {
+        navPanel.style.display = isOpen ? 'flex' : 'none';
+        navTab.style.display = navActive && !isOpen ? 'flex' : 'none';
+        navExperience.classList.toggle('is-chat-open', isOpen);
+        navPanel.setAttribute('aria-hidden', String(!isOpen));
+        navTab.setAttribute('aria-expanded', String(isOpen));
+        navTab.setAttribute('aria-label', isOpen
+            ? 'Campus Assistant chat is open'
+            : 'Click here to open chat for assistance');
+        if (isOpen) {
+            requestAnimationFrame(() => {
+                navMessages.scrollTop = navMessages.scrollHeight;
+                navInput.focus();
+            });
+        }
     }
 
     // ── Exit navigation mode ──
     function exitNavMode() {
         navActive = false;
-        navPanel.style.display    = 'none';
-        navTab.style.display      = 'none';
+        setNavChatOpen(false);
         navMessages.innerHTML     = '';
         navReplies.innerHTML      = '';
         navState = { step: 'location', currentLocation: null, floor: null, destination: null };
@@ -324,39 +368,44 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ── Minimize / restore ──
     navMinimize.addEventListener('click', () => {
-        navPanel.style.display = 'none';
-        navTab.style.display   = 'flex';
+        setNavChatOpen(false);
+        navTab.focus();
     });
 
-    navTab.addEventListener('click', () => {
-        navPanel.style.display = 'flex';
-        navTab.style.display   = 'none';
-    });
+    navTab.addEventListener('click', () => setNavChatOpen(true));
 
     // ── Navigation flow ──
     async function startNavFlow() {
         navState = { step: 'location', currentLocation: null, floor: null, destination: null };
         navInput.disabled = true;
 
-        await navBotSay('👋 Welcome to ACLC Fatima Campus Navigation!', 500);
-        await navBotSay('I\'ll help guide you to your destination. Where are you currently located?', 900);
+        await navBotSay('Welcome to the ACLC Tacloban Campus guide.', 500);
+        await navBotSay('Choose where you are now for directions, or select "Choose a destination" to browse rooms and campus places.', 800);
 
-        navShowReplies(locations, handleLocation);
+        navShowReplies([...locations, 'Choose a destination'], handleLocation);
         navInput.disabled = false;
         navInput.focus();
     }
 
     async function handleLocation(loc) {
         navClearReplies();
+        if (loc === 'Choose a destination') {
+            navState.currentLocation = null;
+            navState.floor = null;
+            navState.step = 'destination';
+            await navBotSay('No problem. What would you like to find?', 600);
+            navShowReplies(destTypes, handleDestType);
+            return;
+        }
         navState.currentLocation = loc;
 
         if (loc === 'Main Building') {
             navState.step = 'floor';
-            await navBotSay(`Got it — you're at the <strong>Main Building</strong>. Which floor are you on?`, 800);
+            await navBotSay("Got it — you're at the Main Building. Which floor are you on?", 800);
             navShowReplies(floors, handleFloor);
         } else {
             navState.step = 'destination';
-            await navBotSay(`Got it — you're at <strong>${loc}</strong>. What are you looking for?`, 800);
+            await navBotSay(`Got it — you're at ${loc}. What are you looking for?`, 800);
             navShowReplies(destTypes, handleDestType);
         }
     }
@@ -374,18 +423,29 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         navState.step  = 'destination';
-        await navBotSay(`You're on the <strong>${floor}</strong>. What are you looking for?`, 800);
+        await navBotSay(`You're on the ${floor}. What are you looking for?`, 800);
         navShowReplies(destTypes, handleDestType);
     }
 
     async function handleDestType(type) {
         navClearReplies();
-        navState.destination = type;
+        const normalizedType = destTypes.find(option => option.toLowerCase() === type.trim().toLowerCase())
+            || (['place', 'venue'].includes(type.trim().toLowerCase()) ? 'Venue / Place' : type);
+        navState.destination = normalizedType;
         navState.step        = 'details';
 
-        if (type === 'Room' && !navState.floor) {
+        if (normalizedType === 'Room' && !navState.floor) {
             navState.step = 'floor';
-            await navBotSay('Which floor would you like to browse? Room models are available on Floors 1–3.', 800);
+            await navBotSay('The 3D model includes all five floors. Room labels are listed for the Ground, 2nd, and 3rd Floors; which would you like to browse?', 800);
+            navShowReplies(Object.keys(roomOptionsByFloor), handleFloor);
+            navInput.disabled = false;
+            navInput.focus();
+            return;
+        }
+
+        if (normalizedType === 'Room' && !roomOptionsByFloor[navState.floor]) {
+            navState.step = 'floor';
+            await navBotSay(`The ${navState.floor} is available in the 3D model, but room labels are not listed for it yet. Choose a floor with room labels to browse.`, 800);
             navShowReplies(Object.keys(roomOptionsByFloor), handleFloor);
             navInput.disabled = false;
             navInput.focus();
@@ -394,23 +454,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const prompts = {
             'Teacher':       'Which teacher are you looking for? Type their name.',
-            'Room':          navState.floor && !roomOptionsByFloor[navState.floor]
-                ? `I don't have named 3D room models for the ${navState.floor} yet. Choose an available room model from Floors 1–3.`
-                : 'Which room are you looking for? Choose a room with an available 3D model.',
+            'Room':          'Which room are you looking for? Choose a room with an available label.',
             'Venue / Place': 'Which venue or place? (e.g. Library, Admin Lounge, Cafeteria)'
         };
 
-        await navBotSay(prompts[type], 800);
+        await navBotSay(prompts[normalizedType], 800);
         navInput.disabled = false;
         navInput.focus();
-        if (type === 'Room') navShowReplies(getRoomOptions(), handleDetails);
+        if (normalizedType === 'Room') navShowReplies(getRoomOptions(), handleDetails);
     }
 
     async function handleDetails(details) {
         if (navState.destination === 'Room'
             && (!window.CampusModelViewer || !window.CampusModelViewer.isRoomAvailable(details))) {
             navState.step = 'details';
-            await navBotSay('That room does not have a model in the campus 3D guide yet. Choose a room with an available model.', 400);
+            await navBotSay('That room is not in the room guide yet. Choose a room with an available label.', 400);
             navShowReplies(getRoomOptions(), handleDetails);
             navInput.disabled = false;
             navInput.focus();
@@ -418,8 +476,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         let hasRoomModel = false;
+        let routeStarted = false;
         if (navState.destination === 'Room') {
             hasRoomModel = window.CampusModelViewer.showRoom(details);
+            if (hasRoomModel && window.CampusModelViewer.startGuidedRoute) {
+                routeStarted = window.CampusModelViewer.startGuidedRoute(details, {
+                    currentLocation: navState.currentLocation,
+                    floor: navState.floor
+                });
+            }
         }
 
         navState.step = 'directions';
@@ -435,7 +500,9 @@ document.addEventListener('DOMContentLoaded', () => {
             destination:     details
         };
 
-        const userMsg = `I am at ${navState.currentLocation}${navState.floor ? `, ${navState.floor}` : ''}. I am looking for ${navState.destination}: ${details}. Give me directions.`;
+        const originParts = [navState.currentLocation, navState.floor].filter(Boolean);
+        const origin = originParts.length ? originParts.join(', ') : 'an unspecified campus location';
+        const userMsg = `I am at ${origin}. I am looking for ${navState.destination}: ${details}. Give me directions.`;
         const reply   = await askNavAI(userMsg, context);
 
         navRemoveTyping();
@@ -443,13 +510,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (navState.destination === 'Room') {
             navState.step = 'details';
-            await navBotSay(hasRoomModel
-                ? `I'm loading the 3D model for ${details} in the campus preview.`
-                : `I couldn't load a 3D model for ${details}, but I can still show you the route.`, 500);
+            const roomFollowUp = !hasRoomModel
+                ? `I couldn't highlight ${details}, but I can still show you the directions.`
+                : routeStarted
+                    ? `The path is highlighted from ${origin}. Use W/↑ or the Walk button to move along it at your own pace; drag the 3D view to look around.`
+                    : `I found ${details} in the model, but a verified walkthrough route isn't mapped for this room or starting point yet.`;
+            await navBotSay(roomFollowUp, 500);
             navShowReplies(['Find another room', 'Back to campus model'], async option => {
                 if (option === 'Back to campus model') {
-                    navPanel.style.display = 'none';
-                    navTab.style.display = 'flex';
+                    navClearReplies();
+                    window.CampusModelViewer.showCampus();
+                    setNavChatOpen(false);
                     return;
                 }
                 navState = {
@@ -470,8 +541,9 @@ document.addEventListener('DOMContentLoaded', () => {
         navState.step = 'destination';
         navShowReplies(['Find another destination', 'Back to campus model'], async option => {
             if (option === 'Back to campus model') {
-                navPanel.style.display = 'none';
-                navTab.style.display = 'flex';
+                navClearReplies();
+                window.CampusModelViewer.showCampus();
+                setNavChatOpen(false);
                 return;
             }
             navState = { step: 'location', currentLocation: null, floor: null, destination: null };

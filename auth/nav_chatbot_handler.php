@@ -18,7 +18,7 @@ if (!$message) {
 }
 
 $locations = [
-    'main building' => ['Main Building', 'The Main Building has five floors. The ground floor has Administration, Registrar, and Cashier; the 1st floor has classrooms and the Faculty Room; the 2nd floor has classrooms and Computer Labs 1 and 2; the 3rd floor has classrooms and the Library; the 4th floor has classrooms and the Admin Lounge; and the 5th floor has classrooms.'],
+    'main building' => ['Main Building', 'The Main Building has five floors. Ground-floor room labels include Rooms 101-110, such as the Audio Room Office, College and SHS Faculty Rooms, Admission Office, and Guidance Office. Room labels are listed for the Ground, 2nd, and 3rd Floors; the full 3D model also includes Floors 4 and 5.'],
     'registrar' => ['Registrar', 'The Registrar is on the ground floor of the Main Building.'],
     'cashier' => ['Cashier', 'The Cashier is on the ground floor of the Main Building.'],
     'faculty room' => ['Faculty Room', 'The Faculty Room is on the 1st floor of the Main Building.'],
@@ -46,14 +46,14 @@ $contextType = strtolower((string) ($navContext['destinationType'] ?? ''));
 
 $roomNumber = null;
 $roomNames = [
-    101 => ['audio commission room', 'audio commission', 'audio comission room'],
+    101 => ['audio room office', 'audio room', 'audio commission room', 'audio commission', 'audio comission room'],
     102 => ['college faculty room', 'collage faculty room', 'faculty room'],
     103 => ['shs faculty room', 'shs faculity room', 'senior high school faculty room'],
     104 => ['admission office', 'admissions office'],
     105 => ['conference room'],
     106 => ['finance room', 'finance office'],
     107 => ['school director room', 'school director', 'director office', 'director room'],
-    108 => ['managing room', 'management room'],
+    108 => ['managing director room', 'managing director', 'managing room', 'management room'],
     109 => ['guidance office', 'guidance room'],
     110 => ['classroom 110'],
     201 => ['classroom 201'],
@@ -103,28 +103,44 @@ if ($roomNumber !== null) {
     if (!isset($roomNames[$roomNumber])) {
         echo json_encode([
             'success' => true,
-            'reply' => "Room {$roomNumber} does not have a model in the campus 3D guide yet. Models are available for Rooms 101-110, 201-212, 303, and 305-311.",
+            'reply' => "Room {$roomNumber} is not in the room guide yet. Room labels are listed for Rooms 101-110, 201-212, 303, and 305-311; use the floor controls to explore all five floors.",
             'source' => 'local'
         ]);
         exit;
     }
 
     $floorNumber = $roomFloors[$roomNumber];
-    $floorName = $floorNumber . ($floorNumber === 1 ? 'st' : ($floorNumber === 2 ? 'nd' : 'rd'));
+    if ($floorNumber === 1) {
+        $floorLabel = 'Ground Floor';
+    } else {
+        $lastTwoDigits = $floorNumber % 100;
+        $lastDigit = $floorNumber % 10;
+        $suffix = 'th';
+        if ($lastTwoDigits < 11 || $lastTwoDigits > 13) {
+            if ($lastDigit === 1) {
+                $suffix = 'st';
+            } elseif ($lastDigit === 2) {
+                $suffix = 'nd';
+            } elseif ($lastDigit === 3) {
+                $suffix = 'rd';
+            }
+        }
+        $floorLabel = $floorNumber . $suffix . ' Floor';
+    }
     $currentLocation = trim((string) ($navContext['currentLocation'] ?? ''));
     $currentFloor = trim((string) ($navContext['floor'] ?? ''));
 
     if (strcasecmp($currentLocation, 'Main Building') === 0) {
         $start = $currentFloor !== '' ? "From the {$currentFloor} of the Main Building, " : '';
-        $sameFloor = strcasecmp($currentFloor, $floorName . ' Floor') === 0;
+        $sameFloor = strcasecmp($currentFloor, $floorLabel) === 0;
         $direction = $sameFloor
             ? "follow the room signs to Room {$roomNumber}"
-            : "go to the {$floorName} floor and follow the room signs to Room {$roomNumber}";
-        $reply = "{$start}{$direction}. Room {$roomNumber} is on the {$floorName} floor.";
+            : "go to the {$floorLabel} and follow the room signs to Room {$roomNumber}";
+        $reply = "{$start}{$direction}. Room {$roomNumber} is on the {$floorLabel}.";
     } elseif ($currentLocation !== '') {
-        $reply = "From {$currentLocation}, head to the Main Building and go to the {$floorName} floor. Follow the room signs to Room {$roomNumber}; it is on the {$floorName} floor.";
+        $reply = "From {$currentLocation}, head to the Main Building and go to the {$floorLabel}. Follow the room signs to Room {$roomNumber}; it is on the {$floorLabel}.";
     } else {
-        $reply = "Room {$roomNumber} is on the {$floorName} floor of the Main Building.";
+        $reply = "Room {$roomNumber} is on the {$floorLabel} of the Main Building.";
     }
 
     echo json_encode([
@@ -132,7 +148,7 @@ if ($roomNumber !== null) {
         'reply' => $reply,
         'source' => 'local',
         'destination' => "Room {$roomNumber}",
-        'destinationFloor' => $floorName . ' Floor'
+        'destinationFloor' => $floorLabel
     ]);
     exit;
 }
