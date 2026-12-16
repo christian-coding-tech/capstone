@@ -1435,7 +1435,7 @@ body::before {
   font-size: 1.02rem;
 }
 .login-card {
-  padding: clamp(20px, 3vw, 32px);
+  padding: clamp(12px, 1.5vw, 20px);
   border-color: rgba(143, 196, 230, 0.24);
   border-radius: 30px;
   background: linear-gradient(135deg, rgba(14, 37, 60, 0.97), rgba(17, 52, 76, 0.94));
@@ -1468,11 +1468,11 @@ body::before {
 }
 .model-toggle::before {
   position: absolute;
-  top: 50%;
+  top: 53%;
   right: 2%;
   width: min(42%, 430px);
   aspect-ratio: 16 / 9;
-  background: url('../img/ACLC_Tacloban_hero.jpg') center / cover no-repeat;
+  background: url('../img/background image.png') center / cover no-repeat;
   content: '';
   opacity: 0.9;
   pointer-events: none;
@@ -1551,7 +1551,7 @@ body::before {
       border-radius: 20px;
   }
   .model-toggle::before {
-      top: 3%;
+      top: 6%;
       right: 2%;
       width: 34%;
       opacity: 0.28;

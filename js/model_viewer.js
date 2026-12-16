@@ -56,6 +56,8 @@
         4: { focus: [31.5, 14.2, -7.5], distance: 25 },
         5: { focus: [31.5, 18.2, -7.5], distance: 25 }
     };
+    const campusOverviewDistanceRatio = 0.22;
+    const campusMaxZoomOutRatio = 1.25;
     // Room centers and corridor doors are mapped from the supplied floor plans.
     const groundFloorRooms = {
         101: { name: 'Audio Room Office', focus: [30.2, 2.2, -5.3], markers: [[30.2, 2.2, -5.3]], routeDoor: [31.63, 0, -7.31] },
@@ -163,10 +165,14 @@
     let pendingRoute = null;
     let walkthroughMode = false;
     let walkDirection = 0;
+    let walkSpeed = 0;
+    let walkStepDirection = 0;
+    let walkStepRemaining = 0;
     let walkProgress = 0;
     let walkLastUpdatedAt = 0;
     let walkthroughArrived = false;
     let walkthroughYaw = 0;
+    let walkthroughYawTarget = 0;
     let walkthroughYawOffset = 0;
     let walkthroughPitch = 0;
     let activeWalkthroughLabel = '';
@@ -235,6 +241,10 @@
         return Math.max(min, Math.min(max, value));
     }
 
+    function angleDifference(from, to) {
+        return Math.atan2(Math.sin(to - from), Math.cos(to - from));
+    }
+
     function updateCamera() {
         const horizontalDistance = cameraDistance * Math.cos(cameraElevation);
         camera.position.set(
@@ -279,7 +289,11 @@
         const distanceRatio = defaultCameraDistance > 0 ? nextDefaultDistance / defaultCameraDistance : 1;
         defaultCameraDistance = nextDefaultDistance;
         minCameraDistance = Math.max(0.5, nextDefaultDistance * 0.08);
-        maxCameraDistance = Math.max(minCameraDistance * 2, nextDefaultDistance * 3.5);
+        maxCameraDistance = Math.max(
+            minCameraDistance * 2,
+            nextDefaultDistance * (activeModel === 'campus' ? campusOverviewDistanceRatio * campusMaxZoomOutRatio : 3.5)
+        );
+        if (activeModel === 'campus') activeViewDistance = nextDefaultDistance * campusOverviewDistanceRatio;
         cameraDistance = clamp(cameraDistance * distanceRatio, minCameraDistance, maxCameraDistance);
         targetCameraDistance = clamp(targetCameraDistance * distanceRatio, minCameraDistance, maxCameraDistance);
         syncZoomSlider();
@@ -349,6 +363,9 @@
         activeRouteCurve = null;
         activeRouteLength = 0;
         walkDirection = 0;
+        walkSpeed = 0;
+        walkStepDirection = 0;
+        walkStepRemaining = 0;
         walkProgress = 0;
         walkLastUpdatedAt = 0;
         walkthroughArrived = false;
@@ -378,6 +395,9 @@
     function exitWalkthrough(restoreOverview = true) {
         if (!walkthroughMode) return;
         walkDirection = 0;
+        walkSpeed = 0;
+        walkStepDirection = 0;
+        walkStepRemaining = 0;
         activeRouteCurve = null;
         setWalkthroughMode(false);
         if (restoreOverview && model && models[activeModel]) {
@@ -452,7 +472,7 @@
         if (walkProgress >= 1 && !walkthroughArrived) {
             walkthroughArrived = true;
             const arrivalTangent = activeRouteCurve.getTangentAt(1).negate();
-            walkthroughYaw = Math.atan2(arrivalTangent.x, -arrivalTangent.z);
+            walkthroughYawTarget = Math.atan2(arrivalTangent.x, -arrivalTangent.z);
             if (walkthroughStatus) {
                 walkthroughStatus.textContent = `Arrived at ${activeWalkthroughLabel}. Drag the view to look around.`;
             }
@@ -475,18 +495,48 @@
 
         const elapsed = walkLastUpdatedAt ? Math.min((timestamp - walkLastUpdatedAt) / 1000, 0.05) : 0;
         walkLastUpdatedAt = timestamp;
-        if (walkDirection !== 0 && activeRouteLength > 0) {
-            const nextProgress = walkProgress + walkDirection * elapsed * 2.4 / activeRouteLength;
-            walkProgress = clamp(nextProgress, 0, 1);
-            const tangent = activeRouteCurve.getTangentAt(walkProgress);
-            if (walkDirection < 0 || walkProgress === 1) tangent.negate();
-            if (tangent.x * tangent.x + tangent.z * tangent.z > 0.0001) {
-                walkthroughYaw = Math.atan2(tangent.x, -tangent.z);
+        const desiredDirection = walkDirection || walkStepDirection;
+        let desiredSpeed = desiredDirection * 2.4;
+        if (walkStepRemaining > 0) {
+            desiredSpeed = walkStepDirection * Math.min(2.4, Math.sqrt(2 * 8 * walkStepRemaining));
+        }
+        walkSpeed += clamp(desiredSpeed - walkSpeed, -8 * elapsed, 8 * elapsed);
+
+        let travelDistance = walkSpeed * elapsed;
+        if (walkStepRemaining > 0) {
+            if (travelDistance * walkStepDirection < 0) travelDistance = 0;
+            const stepDistance = Math.min(Math.abs(travelDistance), walkStepRemaining);
+            travelDistance = walkStepDirection * stepDistance;
+            walkStepRemaining -= stepDistance;
+            if (walkStepRemaining <= 0.001) {
+                walkStepRemaining = 0;
+                walkStepDirection = 0;
+                walkSpeed = 0;
             }
-            if (walkProgress === 0 || walkProgress === 1) walkDirection = 0;
+        }
+
+        if ((walkDirection !== 0 || walkStepRemaining > 0 || Math.abs(walkSpeed) > 0.001)
+            && activeRouteLength > 0) {
+            walkProgress = clamp(walkProgress + travelDistance / activeRouteLength, 0, 1);
+            const tangent = activeRouteCurve.getTangentAt(walkProgress);
+            const travelDirection = Math.sign(travelDistance)
+                || Math.sign(walkSpeed)
+                || walkDirection
+                || walkStepDirection;
+            if (travelDirection < 0 || walkProgress === 1) tangent.negate();
+            if (tangent.x * tangent.x + tangent.z * tangent.z > 0.0001) {
+                walkthroughYawTarget = Math.atan2(tangent.x, -tangent.z);
+            }
+            if (walkProgress === 0 || walkProgress === 1) {
+                walkDirection = 0;
+                walkSpeed = 0;
+                walkStepDirection = 0;
+                walkStepRemaining = 0;
+            }
             updateWalkthroughStatus();
         }
 
+        walkthroughYaw += angleDifference(walkthroughYaw, walkthroughYawTarget) * (1 - Math.exp(-elapsed * 10));
         walkthroughPosition.copy(activeRouteCurve.getPointAt(walkProgress));
         walkthroughPosition.y += sourceScale * 1.65;
 
@@ -503,17 +553,21 @@
     function setWalkDirection(direction) {
         if (!walkthroughMode || !activeRouteCurve) return;
         walkDirection = direction;
+        walkStepDirection = 0;
+        walkStepRemaining = 0;
         walkLastUpdatedAt = performance.now();
         render();
     }
 
     function stepAlongRoute(direction, distance) {
         if (!walkthroughMode || !activeRouteCurve || !activeRouteLength) return;
-        walkProgress = clamp(walkProgress + direction * distance / activeRouteLength, 0, 1);
+        walkDirection = 0;
+        walkStepDirection = direction;
+        walkStepRemaining = distance;
+        walkLastUpdatedAt = performance.now();
         const tangent = activeRouteCurve.getTangentAt(walkProgress);
         if (direction < 0 || walkProgress === 1) tangent.negate();
-        walkthroughYaw = Math.atan2(tangent.x, -tangent.z);
-        updateWalkthroughStatus();
+        walkthroughYawTarget = Math.atan2(tangent.x, -tangent.z);
         render();
     }
 
@@ -552,13 +606,10 @@
         const points = route.points.map(toViewerPosition);
         if (points.length < 2) return false;
 
-        activeRouteCurve = new THREE.CurvePath();
-        for (let index = 0; index < points.length - 1; index += 1) {
-            activeRouteCurve.add(new THREE.LineCurve3(points[index], points[index + 1]));
-        }
+        activeRouteCurve = new THREE.CatmullRomCurve3(points, false, 'centripetal');
         activeRouteLength = activeRouteCurve.getLength();
         const routeMesh = new THREE.Mesh(
-            new THREE.TubeGeometry(activeRouteCurve, Math.max(64, points.length * 20), 0.11, 8, false),
+            new THREE.TubeGeometry(activeRouteCurve, Math.max(64, points.length * 20), 0.055, 8, false),
             new THREE.MeshBasicMaterial({
                 color: 0x16c6ef,
                 transparent: true,
@@ -575,12 +626,16 @@
         activeWalkthroughLabel = route.label;
         walkProgress = 0;
         walkDirection = 0;
+        walkSpeed = 0;
+        walkStepDirection = 0;
+        walkStepRemaining = 0;
         walkLastUpdatedAt = 0;
         walkthroughArrived = false;
         walkthroughYawOffset = 0;
         walkthroughPitch = 0;
         const firstTangent = activeRouteCurve.getTangentAt(0);
         walkthroughYaw = Math.atan2(firstTangent.x, -firstTangent.z);
+        walkthroughYawTarget = walkthroughYaw;
         if (walkthroughStatus) {
             walkthroughStatus.textContent = `Start: ${route.originLabel}. Hold W or ↑, or use Walk, to follow the highlighted line.`;
         }
@@ -653,7 +708,11 @@
 
     function activateModelView(key, config, displayLabel) {
         activeModel = key;
-        defaultCameraAzimuth = key === 'campus' ? 0 : Math.PI / 5;
+        maxCameraDistance = Math.max(
+            minCameraDistance * 2,
+            defaultCameraDistance * (key === 'campus' ? campusOverviewDistanceRatio * campusMaxZoomOutRatio : 3.5)
+        );
+        defaultCameraAzimuth = key === 'campus' ? 0.18 : Math.PI / 5;
         cameraAzimuth = defaultCameraAzimuth;
         defaultCameraElevation = key === 'campus' ? 0.45 : 0.5;
         cameraElevation = defaultCameraElevation;
@@ -661,7 +720,8 @@
         const floorView = config.floor ? floorViews[config.floor] : null;
         const focus = config.focus || (floorView && floorView.focus);
         cameraTarget.copy(focus ? toViewerPosition(focus) : modelGroup.position);
-        activeViewDistance = config.distance || (floorView && floorView.distance) || defaultCameraDistance;
+        activeViewDistance = config.distance || (floorView && floorView.distance)
+            || (key === 'campus' ? defaultCameraDistance * campusOverviewDistanceRatio : defaultCameraDistance);
         targetCameraDistance = clamp(activeViewDistance, minCameraDistance, maxCameraDistance);
         cameraDistance = targetCameraDistance;
         activeViewDistance = targetCameraDistance;
@@ -756,7 +816,7 @@
             model = centeredModel;
             loadedSource = config.src;
             modelGroup.add(model);
-            defaultCameraAzimuth = key === 'campus' ? 0 : Math.PI / 5;
+            defaultCameraAzimuth = key === 'campus' ? 0.18 : Math.PI / 5;
             defaultCameraElevation = key === 'campus' ? 0.45 : 0.5;
             updateCameraFit();
             activateModelView(key, config, displayLabel);
@@ -864,7 +924,7 @@
         }
         cameraAzimuth = defaultCameraAzimuth;
         cameraElevation = defaultCameraElevation;
-        setZoom(defaultCameraDistance);
+        setZoom(activeViewDistance);
     });
     window.addEventListener('campus:model-close', () => {
         exitWalkthrough(false);
@@ -961,7 +1021,12 @@
             renderer.render(scene, camera);
             updateRoomLabels();
 
-            if ((walkthroughMode && walkDirection !== 0)
+            if ((walkthroughMode && (
+                walkDirection !== 0
+                || walkStepRemaining > 0
+                || Math.abs(walkSpeed) > 0.001
+                || Math.abs(angleDifference(walkthroughYaw, walkthroughYawTarget)) > 0.001
+            ))
                 || (!walkthroughMode && cameraDistance !== targetCameraDistance)) {
                 render();
             }

@@ -1952,7 +1952,7 @@ textarea:focus {
     border: 1px solid rgba(255, 255, 255, 0.34);
     border-top: 4px solid var(--brand-red);
     border-radius: 24px;
-    background: url("../img/ACLC_Tacloban_hero.jpg") 52% center / cover no-repeat;
+    background: url("../img/background image.png") 52% 20% / cover no-repeat;
     color: #fff;
     box-shadow: 0 28px 68px rgba(11, 18, 32, 0.32);
 }
@@ -2047,7 +2047,7 @@ textarea:focus {
         min-height: 340px;
         gap: 20px;
         padding: 26px;
-        background-position: 64% center;
+        background-position: 64% 20%;
     }
 
     #modelContainer .model-toggle::before {
@@ -2065,7 +2065,7 @@ textarea:focus {
         min-height: 310px;
         gap: 17px;
         padding: 22px;
-        background-position: 65% center;
+        background-position: 65% 20%;
     }
 
     #modelContainer .model-toggle-icon { width: 42px; height: 42px; }
@@ -2319,7 +2319,12 @@ body {
 .empty-state i,
 .loading-state i { color: var(--brand-navy); }
 
-.page-shell { width: min(1280px, 100%); }
+.page-shell {
+    width: 100%;
+    max-width: none;
+    padding-right: clamp(6px, 0.8vw, 14px);
+    padding-left: clamp(6px, 0.8vw, 14px);
+}
 
 .page-header { align-items: center; }
 
@@ -2406,10 +2411,10 @@ body {
     .dashboard-hero-actions { width: 100%; }
     .dashboard-shortcut { min-height: 44px; }
 
-    .page-shell { padding: 18px 14px 36px; }
+    .page-shell { padding: 18px 6px 36px; }
     .page-header { gap: 12px; }
     .school-brand-logo { width: 52px; height: 52px; }
-    .login-card { padding: clamp(18px, 5vw, 30px); }
+    .login-card { padding: clamp(8px, 3vw, 16px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
