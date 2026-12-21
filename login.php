@@ -23,8 +23,9 @@
                     <p class="login-subtitle">Explore campus, find events, and share feedback.</p>
                 </div>
             </div>
-            <button class="admin-link" id="loginToggle" aria-label="Sign in">
+            <button class="admin-link" id="loginToggle" type="button" aria-label="Log in to your account">
                 <i class="fa-solid fa-circle-user" aria-hidden="true"></i>
+                <span>Log in</span>
             </button>
         </header>
 

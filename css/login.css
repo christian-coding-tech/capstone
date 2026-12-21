@@ -52,9 +52,7 @@ body::before {
     animation: fadeInDown 1s ease both;
 }
 .admin-link {
-    position: absolute;
-    top: 0;
-    right: 0;
+    position: static;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1672,12 +1670,17 @@ body::before {
 }
 
 .admin-link {
-    width: 48px;
-    min-width: 48px;
+    width: auto;
+    min-width: 112px;
     height: 48px;
-    padding: 0;
+    padding: 0 16px;
 }
 .admin-link i { font-size: 1.15rem; }
+.admin-link span {
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0;
+}
 .model-toggle {
     position: relative;
     display: flex;
@@ -2136,20 +2139,22 @@ body::before {
 @media (max-width: 640px) {
     .page-shell { padding: 16px 14px 28px; }
     .page-header {
-        display: block;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
         margin-bottom: 16px;
-        padding: 0 56px 0 0;
+        padding: 12px 14px;
     }
-    .page-header > div { width: auto; }
+    .page-header > div { width: 100%; min-width: 0; }
     .admin-link {
-        position: absolute;
-        top: 0;
-        right: 0;
-        align-self: auto;
-        width: 44px;
-        min-width: 44px;
+        position: static;
+        align-self: flex-end;
+        width: auto;
+        min-width: 104px;
         height: 44px;
-        border-radius: 14px;
+        padding: 0 12px;
+        border-radius: 999px;
     }
     .login-card { padding: 16px; }
     .content-wrapper { gap: 16px; }
@@ -2230,8 +2235,8 @@ body::before {
 }
 @media (max-width: 380px) {
     .page-shell { padding-right: 12px; padding-left: 12px; }
-    .page-header { padding-right: 52px; }
-    .admin-link { width: 42px; min-width: 42px; height: 42px; }
+    .page-header { padding-right: 14px; }
+    .admin-link { min-width: 100px; height: 42px; padding: 0 10px; }
     .login-card { padding: 14px; }
     .model-toggle { min-height: 240px; padding: 20px; }
     .model-modal-box .model-frame { height: min(52dvh, 420px); }
