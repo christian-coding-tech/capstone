@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once '../db/connection.php';
+require_once __DIR__ . '/password_helpers.php';
 header('Content-Type: application/json');
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
@@ -54,7 +55,7 @@ if ($action === 'add') {
         INSERT INTO users (user_id, password, full_name, role, email, department, status)
         VALUES (?, ?, ?, 'teacher', ?, ?, 'inactive')
     ");
-    $stmt->execute([$user_id, $password, $full_name, $email ?: null, $department ?: null]);
+    $stmt->execute([$user_id, hashAccountPassword($password), $full_name, $email ?: null, $department ?: null]);
     echo json_encode(['success' => true, 'message' => 'Teacher account created. Activate it to allow login.']);
     exit;
 }
@@ -100,6 +101,7 @@ if ($action === 'csv_confirm') {
     }
 
     $defaultPassword = 'aclc1234';
+    $defaultPasswordHash = hashAccountPassword($defaultPassword);
     $created = 0;
     $skipped = 0;
 
@@ -112,7 +114,7 @@ if ($action === 'csv_confirm') {
             INSERT INTO users (user_id, password, full_name, role, email, department, status)
                 VALUES (?, ?, ?, 'teacher', ?, ?, 'inactive')
         ");
-            $stmt->execute([$acc['user_id'], $defaultPassword, $acc['full_name'], $acc['email'] ?: null, trim($acc['department'] ?? '') ?: null]);
+        $stmt->execute([$acc['user_id'], $defaultPasswordHash, $acc['full_name'], $acc['email'] ?: null, trim($acc['department'] ?? '') ?: null]);
         $created++;
     }
 
@@ -193,13 +195,17 @@ if ($action === 'reset_password') {
         exit;
     }
 
-    if (strlen($new_password) < 6) {
-        echo json_encode(['success' => false, 'message' => 'Password must be at least 6 characters.']);
+    if (!isValidResetPassword($new_password)) {
+        echo json_encode(['success' => false, 'message' => 'Password must be at least 12 characters.']);
         exit;
     }
 
     $stmt   = $pdo->prepare("UPDATE users SET password = ? WHERE id = ? AND role = 'teacher'");
-    $stmt->execute([$new_password, $id]);
+    $stmt->execute([hashAccountPassword($new_password), $id]);
+    if ($stmt->rowCount() !== 1) {
+        echo json_encode(['success' => false, 'message' => 'Teacher account not found.']);
+        exit;
+    }
     echo json_encode(['success' => true, 'message' => 'Password reset successfully.']);
     exit;
 }

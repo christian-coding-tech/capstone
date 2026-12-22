@@ -2310,6 +2310,18 @@ body::before {
     line-height: 1.55;
 }
 
+.forgot-password-link {
+    display: inline-block;
+    margin-top: 16px;
+    color: #2874ae;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.forgot-password-link:hover { color: #174e7a; }
+
 #loginModal .modal-form { gap: 18px; }
 #loginModal .form-group { gap: 8px; }
 

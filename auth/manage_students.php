@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once '../db/connection.php';
+require_once __DIR__ . '/password_helpers.php';
 require_once 'event_helpers.php';
 header('Content-Type: application/json');
 
@@ -84,7 +85,7 @@ if ($action === 'add') {
             INSERT INTO users (user_id, password, full_name, role, email, course, section, adviser, id_photo, department, status)
             VALUES (?, ?, ?, 'student', ?, ?, ?, ?, ?, ?, 'inactive')
         ");
-        $stmt->execute([$user_id, $password, $full_name, $email ?: null, $course ?: null, $section ?: null, $adviser ?: null, $photoPath, $department ?: null]);
+        $stmt->execute([$user_id, hashAccountPassword($password), $full_name, $email ?: null, $course ?: null, $section ?: null, $adviser ?: null, $photoPath, $department ?: null]);
         ensureUserQrCode($pdo, (int) $pdo->lastInsertId());
         $pdo->commit();
     } catch (Throwable $e) {
@@ -137,6 +138,7 @@ if ($action === 'csv_confirm') {
     }
 
     $defaultPassword = 'aclc1234';
+    $defaultPasswordHash = hashAccountPassword($defaultPassword);
     $created = 0; $skipped = 0;
 
     foreach ($accounts as $acc) {
@@ -148,7 +150,7 @@ if ($action === 'csv_confirm') {
             INSERT INTO users (user_id, password, full_name, role, email, course, section, adviser, department, status)
                 VALUES (?, ?, ?, 'student', ?, ?, ?, ?, ?, 'inactive')
         ");
-        $stmt->execute([$acc['user_id'], $defaultPassword, $acc['full_name'], $acc['email'] ?: null, trim($acc['course'] ?? '') ?: null, trim($acc['section'] ?? '') ?: null, trim($acc['adviser'] ?? '') ?: null, trim($acc['department'] ?? '') ?: null]);
+        $stmt->execute([$acc['user_id'], $defaultPasswordHash, $acc['full_name'], $acc['email'] ?: null, trim($acc['course'] ?? '') ?: null, trim($acc['section'] ?? '') ?: null, trim($acc['adviser'] ?? '') ?: null, trim($acc['department'] ?? '') ?: null]);
         ensureUserQrCode($pdo, (int) $pdo->lastInsertId());
         $created++;
     }

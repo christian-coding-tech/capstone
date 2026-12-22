@@ -73,7 +73,8 @@ aclc_campus.sql        Database schema with retained account and venue records
 - Only the event's submitting teacher, an additional authorized active teacher, or an authorized student representative can scan QR codes. Hosts manage additional scanners on their event card. Camera scanning requires HTTPS (or localhost) and camera permission.
 - Authenticated student, teacher/staff, and admin dashboards display an account notification bell for event invitations and proposal workflow updates; visitors do not receive account notifications.
 - On existing databases, run `db/student_proposals_migration.sql` once before deploying student proposal workflows. Fresh imports from `aclc_campus.sql` already include the proposal and notification tables.
-- Schedule `php C:\xampp\htdocs\capstone\auth\process_student_proposals.php` to run every 5 minutes with the PHP/MySQL server time zone set to Asia/Manila. It issues at most one reminder per proposal per day at or after 1 PM and escalates proposals once their 3-day review deadline passes. Keep the task enabled for reliable reminders and escalation. For a local XAMPP scheduled task, set `HTTP_HOST=localhost` before invoking PHP so the CLI task uses the local database configuration.
+- Schedule `C:\xampp\htdocs\capstone\ops\run-student-proposals.ps1` every 5 minutes with the PHP/MySQL server time zone set to Asia/Manila. The wrapper sets `HTTP_HOST=localhost` and runs the CLI-only processor. It issues at most one reminder per proposal per day at or after 1 PM and escalates proposals once their 3-day review deadline passes.
+- In Windows Task Scheduler, create a daily task that repeats every 5 minutes indefinitely. Set the action to `powershell.exe` with arguments `-NoProfile -ExecutionPolicy Bypass -File "C:\xampp\htdocs\capstone\ops\run-student-proposals.ps1"`. Confirm Task Scheduler reports a successful last run and check the PHP/Apache error log if the task exits unsuccessfully.
 - Event hosts and their authorized scanners can review attendance rosters from the event card. Admins can review rosters from Events or an approved event on the Schedule calendar but cannot scan attendance.
 - QR image generation and camera scanning use browser-loaded QR libraries; camera scanning requires HTTPS (or localhost) and camera permission. Campus assistant chatbots use local venue and reservation data when the optional Gemini API key is not configured.
 - A dedicated loading indicator appears only while signing in or out; regular page navigation does not show a system-wide blocking loader.
@@ -83,14 +84,15 @@ aclc_campus.sql        Database schema with retained account and venue records
 Reservation and proposal changes publish a generic MQTT signal. Connected dashboards use it to reload the current schedule, reservation list, and account notifications, and show an in-page notice. The message contains no reservation or user details. Student proposal lists and teacher/admin proposal badges also poll quietly every five seconds, so proposal updates still appear if MQTT publishing is unavailable; this fetches data in the background without reloading the page.
 
 1. Install Mosquitto 2.x on the XAMPP computer. PHP must be allowed to run `proc_open`, and `mosquitto_pub` must be installed.
-2. Create `C:\ProgramData\mosquitto` if it does not exist. Create a dedicated publisher account and password file from an elevated terminal (run `mosquitto_passwd.exe` from its install folder or use its full path):
+2. Use [ops/mosquitto.conf.example](./ops/mosquitto.conf.example) and [ops/mosquitto.acl.example](./ops/mosquitto.acl.example) as templates. Replace paths for your installation, create the password file using the next step, and never put broker credentials in these templates.
+3. Create `C:\ProgramData\mosquitto` if it does not exist. Create a dedicated publisher account and password file from an elevated terminal (run `mosquitto_passwd.exe` from its install folder or use its full path):
 
    ```text
    mosquitto_passwd -c C:\ProgramData\mosquitto\passwords campus-publisher
    ```
 
    Enter the password when prompted; do not put it in this repository.
-3. Create `C:\ProgramData\mosquitto\aclfile` with these rules:
+4. Create `C:\ProgramData\mosquitto\aclfile` from the ACL example. The example grants anonymous browser clients read access only to the update topic and gives the publisher account write access:
 
    ```text
    topic read campus/reservations/changed
@@ -99,24 +101,24 @@ Reservation and proposal changes publish a generic MQTT signal. Connected dashbo
    ```
 
    Anonymous browser clients can only read the update topic; the publisher account can only write to it.
-4. Add these listener settings to the Mosquitto configuration (update file paths if Mosquitto is installed elsewhere):
+5. Add the listener settings from the Mosquitto configuration example (update file paths if Mosquitto is installed elsewhere):
 
    ```text
    per_listener_settings true
    listener 1883 127.0.0.1
    protocol mqtt
-   allow_anonymous false
+   listener_allow_anonymous false
    password_file C:\ProgramData\mosquitto\passwords
    acl_file C:\ProgramData\mosquitto\aclfile
 
    listener 9001 0.0.0.0
    protocol websockets
-   allow_anonymous true
+   listener_allow_anonymous true
    acl_file C:\ProgramData\mosquitto\aclfile
    ```
 
-   Keep port 1883 loopback-only. For users on other computers, allow port 9001 only from the campus network in the firewall and set the WebSocket URL below to the XAMPP computer's LAN address. For an HTTPS website, configure TLS and use `wss://`; do not expose an unencrypted WebSocket listener to the public internet.
-5. Set these as Windows system environment variables so the Apache service can read them, then restart Mosquitto and Apache. For the standard local Mosquitto WebSocket listener, `MQTT_WS_URL` defaults to `ws://localhost:9001`; set it explicitly when users connect from other devices or use TLS:
+   Keep port 1883 loopback-only. For a single-computer XAMPP setup, bind the WebSocket listener to `127.0.0.1` as well. For users on other computers, bind port 9001 to the XAMPP computer's LAN interface, allow it only from the campus network in the firewall, and set the WebSocket URL below to the XAMPP computer's LAN address. For an HTTPS website, configure TLS and use `wss://`; do not expose an unencrypted WebSocket listener to the public internet.
+6. Set these as Windows system environment variables so the Apache service can read them, then restart Mosquitto and Apache. For the standard local Mosquitto WebSocket listener, `MQTT_WS_URL` defaults to `ws://localhost:9001`; set it explicitly when users connect from other devices or use TLS:
 
    ```text
    MQTT_WS_URL=ws://localhost:9001
@@ -132,7 +134,49 @@ Reservation and proposal changes publish a generic MQTT signal. Connected dashbo
 
 Without these settings, reservation changes still save to the database. Proposal updates continue to appear through their background refresh, while other reservation views require MQTT or a manual reload. Proposal submission and forwarding do not show transport errors; publish failures are recorded in the Apache error log.
 
-Do not copy SQL statements into the database without reviewing them first. The SQL dump contains schema definitions, retained user accounts, and campus venue records; activity tables start empty.
+To diagnose the local WebSocket listener, run:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File C:\xampp\htdocs\capstone\ops\check-mqtt.ps1
+```
+
+The check confirms that the Mosquitto service exists, is running, and has a listener on port 9001. A listener check does not replace testing a browser WebSocket connection. Restrict port 9001 to the campus network; use TLS and `wss://` for HTTPS deployments.
+
+### Tracked database migrations
+
+- The dated SQL files in `db/migrations/` are the tracked forward-migration stream. Add one SQL statement per new file, use a unique timestamped filename, and do not edit a migration after it has been applied; the runner records and verifies SHA-256 checksums.
+- The older `db/*_migration.sql` files remain manual legacy migrations because their prerequisites overlap and some are data cleanup. Review the matching instructions above and take a backup before applying any legacy file. `clean_seed_activity_migration.sql` is intentionally never run by the migration runner.
+- After importing the current schema or completing the required legacy migrations, initialize the ledger and apply tracked migrations:
+
+  ```powershell
+  php db\migrate.php baseline
+  php db\migrate.php status
+  php db\migrate.php apply
+  ```
+
+- `baseline` verifies the required current tables and columns before recording the existing schema. The CLI runner defaults to the local XAMPP database; use the `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and optional `DB_PORT` environment variables to select a different database. Review `status` and ensure a backup exists before `apply`.
+
+### Backup and restore
+
+- Back up both the MySQL database and user-uploaded files (`uploads`, including ID photos and proposal documents). Store backups outside the web root on access-controlled storage; keep an encrypted off-site copy. A practical starting schedule is daily backups with at least 14 daily and 8 weekly restore points, plus a restore test each month.
+- Create the backup directory first, then use the XAMPP tools. `-p` prompts for the database password instead of putting it in the command line:
+
+  ```powershell
+  New-Item -ItemType Directory -Force C:\xampp\backups\capstone
+  & 'C:\xampp\mysql\bin\mysqldump.exe' --single-transaction --routines --triggers --default-character-set=utf8mb4 -u root -p --result-file='C:\xampp\backups\capstone\aclc_campus_20261222.sql' aclc_campus
+  robocopy 'C:\xampp\htdocs\capstone\uploads' 'C:\xampp\backups\capstone\uploads_20261222' /E /COPY:DAT /R:2 /W:2
+  ```
+
+- Test a restore into a separate empty database before relying on a backup. Create `aclc_campus_restore_test`, then run this from Command Prompt (not a PowerShell prompt) to import the dump into that test database:
+
+  ```text
+  "C:\xampp\mysql\bin\mysql.exe" -u root -p aclc_campus_restore_test < "C:\xampp\backups\capstone\aclc_campus_20261222.sql"
+  ```
+
+  Restore uploads into a separate test directory and verify the site can read the referenced files.
+- For a production restore, put the site in maintenance mode, take a fresh backup of the current database and uploads, restore the database and matching uploads, then run `php db\migrate.php status`. Never restore over the live database until the dump has been tested and the target database name has been checked.
+
+Do not copy SQL statements into a database without reviewing them first. The SQL dump contains retained user accounts and campus venue records; activity tables start empty.
 
 ## Configuration and Secrets
 
@@ -144,6 +188,27 @@ imo_config.php
 ```
 
 If a configuration file is ignored, create it locally after cloning and add the required constants, such as `GEMINI_API_KEY`.
+
+### Password reset email
+
+- Install the application dependencies with `composer install`; PHPMailer is used to deliver reset links.
+- Configure these environment variables for the Apache/PHP process. Restart Apache after changing Windows system variables:
+
+  ```text
+  APP_BASE_URL=https://your-campus-domain.example/capstone
+  SMTP_HOST=your-smtp-host
+  SMTP_PORT=587
+  SMTP_ENCRYPTION=tls
+  SMTP_USERNAME=your-smtp-username
+  SMTP_PASSWORD=<stored outside the repository>
+  SMTP_FROM_EMAIL=no-reply@your-campus-domain.example
+  SMTP_FROM_NAME=ACLC Fatima Campus
+  ```
+
+- `APP_BASE_URL` must be HTTPS in production; plain HTTP is accepted only for localhost development. Password reset messages are sent only when the submitted user ID and email match an active account.
+- The reset link expires after one hour, is single-use, and is stored in the database only as a SHA-256 token hash. Requests are limited to three per account per hour. New passwords must contain at least 12 characters and no more than 72 bytes. Users without a registered email must contact an administrator.
+- The tracked migration runner detects the token index in fresh schema imports and records it in the migration ledger. For existing databases, run the legacy migrations documented above, record the verified baseline, then run `php db\migrate.php apply`.
+- Run the automated authentication and password-reset tests with `composer test`. The tests use an isolated in-memory SQLite database and do not touch the live campus database.
 
 ## Git Workflow
 

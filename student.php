@@ -15,6 +15,7 @@ $student_name = $_SESSION['user_name'];
     <link rel="stylesheet" href="css/teacher.css">
     <link rel="stylesheet" href="css/dashboard-polish.css?v=<?= filemtime(__DIR__ . '/css/dashboard-polish.css') ?>">
     <link rel="stylesheet" href="css/system-ui.css?v=<?= filemtime(__DIR__ . '/css/system-ui.css') ?>">
+    <link rel="stylesheet" href="css/campus-explorer.css?v=<?= filemtime(__DIR__ . '/css/campus-explorer.css') ?>">
     <link rel="stylesheet" href="css/action-loading.css">
     <title>Student Dashboard — ACLC Fatima</title>
 </head>
@@ -57,49 +58,71 @@ $student_name = $_SESSION['user_name'];
                 <a class="dashboard-shortcut" href="index.php"><i class="fa-solid fa-house"></i> Landing page</a>
             </div>
         </section>
-        <section class="student-campus-calendar" id="studentCampusCalendar" aria-labelledby="studentCampusEventsTitle">
-            <div class="student-campus-calendar-heading">
-                <div>
-                    <span class="dashboard-eyebrow"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Campus calendar</span>
-                    <h2 id="studentCampusEventsTitle">Upcoming campus events</h2>
+        <div class="dashboard-workspace">
+            <aside class="dashboard-sidebar" aria-label="Student dashboard navigation">
+                <div class="dashboard-sidebar-header">
+                    <span class="dashboard-sidebar-heading-label">Dashboard menu</span>
+                    <button class="dashboard-sidebar-toggle" type="button" aria-controls="studentDashboardNav" aria-expanded="true" aria-label="Minimize dashboard menu" title="Minimize dashboard menu">
+                        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+                    </button>
                 </div>
-                <i class="fa-solid fa-calendar-check student-campus-calendar-icon" aria-hidden="true"></i>
-            </div>
-            <div class="public-calendar-toolbar">
-                <button type="button" id="publicCalPrev" aria-label="Previous month"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
-                <strong id="publicCalMonth"></strong>
-                <button type="button" id="publicCalNext" aria-label="Next month"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
-            </div>
-            <div class="public-calendar" id="publicCalendar" aria-label="Campus events calendar"></div>
-            <div class="public-calendar-events" id="publicCalendarEvents" aria-live="polite"><p>Select a date to see its events.</p></div>
-        </section>
-        <section class="student-proposals" id="studentProposals" aria-labelledby="studentProposalsTitle">
-            <div class="student-proposals-heading">
-                <div>
-                    <h2 id="studentProposalsTitle">Room reservation proposals</h2>
-                    <p>Send a proposal to a teacher for review before it reaches the administrator.</p>
+                <div class="tabs-wrapper" id="studentDashboardNav">
+                    <div class="tabs">
+                        <a class="dashboard-sidebar-link" href="#studentCampusCalendar"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i><span class="dashboard-sidebar-item-label">Campus calendar</span></a>
+                        <a class="dashboard-sidebar-link" href="#studentProposals"><i class="fa-solid fa-file-signature" aria-hidden="true"></i><span class="dashboard-sidebar-item-label">Room proposals</span></a>
+                        <div class="dashboard-sidebar-divider" role="presentation"></div>
+                        <div class="dashboard-sidebar-label">Event history</div>
+                        <div class="student-history-tabs" id="eventHistory">
+                            <button class="tab-btn active" data-history="upcoming"><i class="fa-solid fa-hourglass-half"></i><span class="dashboard-sidebar-item-label">On-going / Pre-booked</span></button>
+                            <button class="tab-btn" data-history="attended"><i class="fa-solid fa-circle-check"></i><span class="dashboard-sidebar-item-label">Attended</span></button>
+                            <button class="tab-btn" data-history="missed"><i class="fa-solid fa-clock-rotate-left"></i><span class="dashboard-sidebar-item-label">Missed / Unable</span></button>
+                        </div>
+                    </div>
                 </div>
-                <button class="dashboard-shortcut primary" type="button" id="openStudentProposal">
-                    <i class="fa-solid fa-file-circle-plus"></i> New proposal
-                </button>
-            </div>
-            <div class="student-proposals-list" id="studentProposalsList" aria-live="polite">
-                <div class="loading-state"><i class="fa-solid fa-spinner fa-spin"></i><span>Loading proposals…</span></div>
-            </div>
-        </section>
-        <div class="tabs-wrapper" id="eventHistory">
-            <div class="tabs">
-                <button class="tab-btn active" data-history="upcoming"><i class="fa-solid fa-hourglass-half"></i> On-going / Pre-booked</button>
-                <button class="tab-btn" data-history="attended"><i class="fa-solid fa-circle-check"></i> Attended</button>
-                <button class="tab-btn" data-history="missed"><i class="fa-solid fa-clock-rotate-left"></i> Missed / Unable</button>
-            </div>
-        </div>
-
-        <div class="tab-content" id="tabContent">
-            <div class="loading-state">
-                <i class="fa-solid fa-spinner fa-spin"></i>
-                <span>Loading...</span>
-            </div>
+                <div class="dashboard-sidebar-actions">
+                    <button class="dashboard-sidebar-link" id="dashboardCampusOpen" type="button" aria-controls="dashboardCampusModal" aria-haspopup="dialog" aria-expanded="false">
+                        <i class="fa-solid fa-cube" aria-hidden="true"></i><span class="dashboard-sidebar-item-label">3D navigation</span>
+                    </button>
+                </div>
+            </aside>
+            <section class="dashboard-workspace-content" aria-label="Student dashboard sections">
+                <section class="student-campus-calendar" id="studentCampusCalendar" aria-labelledby="studentCampusEventsTitle">
+                    <div class="student-campus-calendar-heading">
+                        <div>
+                            <span class="dashboard-eyebrow"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Campus calendar</span>
+                            <h2 id="studentCampusEventsTitle">Upcoming campus events</h2>
+                        </div>
+                        <i class="fa-solid fa-calendar-check student-campus-calendar-icon" aria-hidden="true"></i>
+                    </div>
+                    <div class="public-calendar-toolbar">
+                        <button type="button" id="publicCalPrev" aria-label="Previous month"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+                        <strong id="publicCalMonth"></strong>
+                        <button type="button" id="publicCalNext" aria-label="Next month"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+                    </div>
+                    <div class="public-calendar" id="publicCalendar" aria-label="Campus events calendar"></div>
+                    <div class="public-calendar-events" id="publicCalendarEvents" aria-live="polite"><p>Select a date to see its events.</p></div>
+                </section>
+                <section class="student-proposals" id="studentProposals" aria-labelledby="studentProposalsTitle">
+                    <div class="student-proposals-heading">
+                        <div>
+                            <h2 id="studentProposalsTitle">Room reservation proposals</h2>
+                            <p>Send a proposal to a teacher for review before it reaches the administrator.</p>
+                        </div>
+                        <button class="dashboard-shortcut primary" type="button" id="openStudentProposal">
+                            <i class="fa-solid fa-file-circle-plus"></i> New proposal
+                        </button>
+                    </div>
+                    <div class="student-proposals-list" id="studentProposalsList" aria-live="polite">
+                        <div class="loading-state"><i class="fa-solid fa-spinner fa-spin"></i><span>Loading proposals…</span></div>
+                    </div>
+                </section>
+                <div class="tab-content" id="tabContent">
+                    <div class="loading-state">
+                        <i class="fa-solid fa-spinner fa-spin"></i>
+                        <span>Loading...</span>
+                    </div>
+                </div>
+            </section>
         </div>
 
     </main>
@@ -200,6 +223,11 @@ $student_name = $_SESSION['user_name'];
         </div>
     </div>
 
+    <?php require __DIR__ . '/partials/dashboard-campus-explorer.php'; ?>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="js/model_viewer.js?v=<?= filemtime(__DIR__ . '/js/model_viewer.js') ?>"></script>
+    <script src="js/dashboard-campus-explorer.js?v=<?= filemtime(__DIR__ . '/js/dashboard-campus-explorer.js') ?>"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script src="js/event-tools.js?v=<?= filemtime(__DIR__ . '/js/event-tools.js') ?>"></script>
@@ -221,5 +249,6 @@ $student_name = $_SESSION['user_name'];
     <script src="js/action-loading.js"></script>
     <script src="js/release-announcement.js"></script>
     <script src="js/page-transition.js"></script>
+    <script src="js/dashboard-sidebar.js?v=<?= filemtime(__DIR__ . '/js/dashboard-sidebar.js') ?>"></script>
 </body>
 </html>

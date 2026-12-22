@@ -92,6 +92,11 @@
         grounds: { src: fixedCampusModel, label: 'Campus Grounds', focus: [32, 0.9, 15.4], distance: 30, aliases: ['Campus Grounds', 'Campus Gate', 'Main Gate', 'Guard House'] },
         cafeteria: { src: fixedCampusModel, label: 'Cafeteria', focus: [58.5, 2, 15.8], distance: 15, aliases: ['Cafeteria', 'Cafeteria Building'] },
         basketballCourt: { src: fixedCampusModel, label: 'Basketball Court', focus: [32.3, 0.3, 19.6], distance: 14, aliases: ['Basketball Court', 'Court'] },
+        computerLab1: { src: fixedCampusModel, label: 'Computer Lab 1', floor: 2, aliases: ['Computer Lab 1', 'Computer Laboratory 1'] },
+        computerLab2: { src: fixedCampusModel, label: 'Computer Lab 2', floor: 2, aliases: ['Computer Lab 2', 'Computer Laboratory 2'] },
+        computerLabs: { src: fixedCampusModel, label: 'Computer Labs', floor: 2, aliases: ['Computer Labs', 'Computer Lab', 'Computer Laboratory'] },
+        library: { src: fixedCampusModel, label: 'Library', floor: 3, aliases: ['Library'] },
+        adminLounge: { src: fixedCampusModel, label: 'Admin Lounge', floor: 4, aliases: ['Admin Lounge'] },
         floor1: { src: fixedCampusModel, label: 'Ground Floor', floor: 1, aliases: ['Floor 1', 'First Floor', 'Ground Floor'] },
         floor2: { src: fixedCampusModel, label: 'Floor 2', floor: 2, aliases: ['Floor 2', 'Second Floor'] },
         floor3: { src: fixedCampusModel, label: 'Floor 3', floor: 3, aliases: ['Floor 3', 'Third Floor'] },
@@ -718,9 +723,10 @@
         cameraElevation = defaultCameraElevation;
 
         const floorView = config.floor ? floorViews[config.floor] : null;
-        const focus = config.focus || (floorView && floorView.focus);
+        const mappedRoom = getMappedRoomData(config.label);
+        const focus = config.focus || (mappedRoom && mappedRoom.data.focus) || (floorView && floorView.focus);
         cameraTarget.copy(focus ? toViewerPosition(focus) : modelGroup.position);
-        activeViewDistance = config.distance || (floorView && floorView.distance)
+        activeViewDistance = config.distance || (mappedRoom ? 14 : null) || (floorView && floorView.distance)
             || (key === 'campus' ? defaultCameraDistance * campusOverviewDistanceRatio : defaultCameraDistance);
         targetCameraDistance = clamp(activeViewDistance, minCameraDistance, maxCameraDistance);
         cameraDistance = targetCameraDistance;
@@ -841,6 +847,10 @@
         hasMappedWalkthroughRoute(room) {
             return getMappedRoomData(room) !== null;
         },
+        hasPreciseLocation(room) {
+            const modelKey = findRoomModel(room);
+            return Boolean(modelKey && (models[modelKey].focus || getMappedRoomData(room)));
+        },
         showRoom(room) {
             const modelKey = findRoomModel(room);
             if (!modelKey) {
@@ -918,7 +928,7 @@
     window.addEventListener('campus:model-open', () => {
         exitWalkthrough(false);
         clearRoute();
-        if (activeModel !== 'campus') {
+        if (!model || activeModel !== 'campus') {
             loadModel('campus');
             return;
         }
@@ -1038,6 +1048,6 @@
     } else {
         window.addEventListener('resize', render);
     }
-    loadModel('campus');
+    if (canvas.dataset.lazy !== 'true') loadModel('campus');
     render();
 })();

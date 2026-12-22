@@ -15,6 +15,7 @@ $admin_name = $_SESSION['user_name'];
     <link rel="stylesheet" href="css/admin.css">
     <link rel="stylesheet" href="css/dashboard-polish.css?v=<?= filemtime(__DIR__ . '/css/dashboard-polish.css') ?>">
     <link rel="stylesheet" href="css/system-ui.css?v=<?= filemtime(__DIR__ . '/css/system-ui.css') ?>">
+    <link rel="stylesheet" href="css/campus-explorer.css?v=<?= filemtime(__DIR__ . '/css/campus-explorer.css') ?>">
     <link rel="stylesheet" href="css/action-loading.css">
     <link rel="stylesheet" href="css/facility-schedules.css?v=<?= filemtime(__DIR__ . '/css/facility-schedules.css') ?>">
     <title>Admin Dashboard — ACLC Fatima</title>
@@ -54,59 +55,75 @@ $admin_name = $_SESSION['user_name'];
                 <a class="dashboard-shortcut" href="index.php"><i class="fa-solid fa-house"></i> Landing page</a>
             </div>
         </section>
-        <div class="tabs-wrapper">
-            <div class="tabs">
-                <button class="tab-btn active" data-tab="pending">
-                    <i class="fa-solid fa-clock"></i> Pending
-                    <span class="badge" id="badge-pending"></span>
-                </button>
-                <button class="tab-btn" data-tab="approved">
-                    <i class="fa-solid fa-circle-check"></i> Approved
-                    <span class="badge badge-green" id="badge-approved"></span>
-                </button>
-                <button class="tab-btn" data-tab="rejected">
-                    <i class="fa-solid fa-circle-xmark"></i> Rejected
-                    <span class="badge badge-red" id="badge-rejected"></span>
-                </button>
-                <button class="tab-btn" data-tab="schedule">
-                    <i class="fa-solid fa-calendar-days"></i> Schedule
-                </button>
-                <button class="tab-btn" data-tab="facility-schedules">
-                    <i class="fa-solid fa-building"></i> Facility schedules
-                </button>
-                <button class="tab-btn" data-tab="events">
-                    <i class="fa-solid fa-clock-rotate-left"></i> Event History
-                </button>
-                <button class="tab-btn" data-tab="teachers">
-                    <i class="fa-solid fa-chalkboard-user"></i> Teachers
-                </button>
-                <button class="tab-btn" data-tab="students">
-                    <i class="fa-solid fa-user-graduate"></i> Students
-                </button>
-                <button class="tab-btn" data-tab="student-proposals" id="adminStudentProposalTab">
-                    <i class="fa-solid fa-file-signature"></i> Student Proposals
-                    <span class="badge" id="badge-student-proposals"></span>
-                </button>
-                <button class="tab-btn" data-tab="feedback">
-                    <i class="fa-solid fa-comments"></i> Feedback
-                    <span class="badge badge-yellow" id="badge-feedback"></span>
-                </button>
-            </div>
-            <div class="date-filter" id="dateFilterWrap">
-                <label>From</label>
-                <input type="date" id="dateFrom">
-                <label>To</label>
-                <input type="date" id="dateTo">
-                <button class="filter-btn" id="applyFilter"><i class="fa-solid fa-filter"></i> Filter</button>
-                <button class="filter-btn clear-btn" id="clearFilter"><i class="fa-solid fa-xmark"></i> Clear</button>
-            </div>
-        </div>
-
-        <div class="tab-content" id="tabContent">
-            <div class="loading-state">
-                <i class="fa-solid fa-spinner fa-spin"></i>
-                <span>Loading...</span>
-            </div>
+        <div class="dashboard-workspace">
+            <aside class="dashboard-sidebar" aria-label="Dashboard sections">
+                <div class="dashboard-sidebar-header">
+                    <span class="dashboard-sidebar-heading-label">Dashboard menu</span>
+                    <button class="dashboard-sidebar-toggle" type="button" aria-controls="adminDashboardNav" aria-expanded="true" aria-label="Minimize dashboard menu" title="Minimize dashboard menu">
+                        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="tabs-wrapper" id="adminDashboardNav">
+                    <div class="tabs">
+                        <button class="tab-btn active" data-tab="pending">
+                            <i class="fa-solid fa-clock"></i><span class="dashboard-sidebar-item-label">Pending</span>
+                            <span class="badge" id="badge-pending"></span>
+                        </button>
+                        <button class="tab-btn" data-tab="approved">
+                            <i class="fa-solid fa-circle-check"></i><span class="dashboard-sidebar-item-label">Approved</span>
+                            <span class="badge badge-green" id="badge-approved"></span>
+                        </button>
+                        <button class="tab-btn" data-tab="rejected">
+                            <i class="fa-solid fa-circle-xmark"></i><span class="dashboard-sidebar-item-label">Rejected</span>
+                            <span class="badge badge-red" id="badge-rejected"></span>
+                        </button>
+                        <button class="tab-btn" data-tab="schedule">
+                            <i class="fa-solid fa-calendar-days"></i><span class="dashboard-sidebar-item-label">Schedule</span>
+                        </button>
+                        <button class="tab-btn" data-tab="facility-schedules">
+                            <i class="fa-solid fa-building"></i><span class="dashboard-sidebar-item-label">Facility schedules</span>
+                        </button>
+                        <button class="tab-btn" data-tab="events">
+                            <i class="fa-solid fa-clock-rotate-left"></i><span class="dashboard-sidebar-item-label">Event History</span>
+                        </button>
+                        <button class="tab-btn" data-tab="teachers">
+                            <i class="fa-solid fa-chalkboard-user"></i><span class="dashboard-sidebar-item-label">Teachers</span>
+                        </button>
+                        <button class="tab-btn" data-tab="students">
+                            <i class="fa-solid fa-user-graduate"></i><span class="dashboard-sidebar-item-label">Students</span>
+                        </button>
+                        <button class="tab-btn" data-tab="student-proposals" id="adminStudentProposalTab">
+                            <i class="fa-solid fa-file-signature"></i><span class="dashboard-sidebar-item-label">Student Proposals</span>
+                            <span class="badge" id="badge-student-proposals"></span>
+                        </button>
+                        <button class="tab-btn" data-tab="feedback">
+                            <i class="fa-solid fa-comments"></i><span class="dashboard-sidebar-item-label">Feedback</span>
+                            <span class="badge badge-yellow" id="badge-feedback"></span>
+                        </button>
+                    </div>
+                </div>
+                <div class="dashboard-sidebar-actions">
+                    <button class="dashboard-sidebar-link" id="dashboardCampusOpen" type="button" aria-controls="dashboardCampusModal" aria-haspopup="dialog" aria-expanded="false">
+                        <i class="fa-solid fa-cube" aria-hidden="true"></i><span class="dashboard-sidebar-item-label">3D navigation</span>
+                    </button>
+                </div>
+            </aside>
+            <section class="dashboard-workspace-content" aria-label="Selected dashboard section">
+                <div class="date-filter" id="dateFilterWrap">
+                    <label>From</label>
+                    <input type="date" id="dateFrom">
+                    <label>To</label>
+                    <input type="date" id="dateTo">
+                    <button class="filter-btn" id="applyFilter"><i class="fa-solid fa-filter"></i> Filter</button>
+                    <button class="filter-btn clear-btn" id="clearFilter"><i class="fa-solid fa-xmark"></i> Clear</button>
+                </div>
+                <div class="tab-content" id="tabContent">
+                    <div class="loading-state">
+                        <i class="fa-solid fa-spinner fa-spin"></i>
+                        <span>Loading...</span>
+                    </div>
+                </div>
+            </section>
         </div>
     </main>
 
@@ -317,7 +334,7 @@ $admin_name = $_SESSION['user_name'];
                 <input type="hidden" id="resetPwTeacherId">
                 <div class="form-group">
                     <label>New Password</label>
-                    <input type="text" id="resetPwInput" placeholder="Enter new password" required>
+                    <input type="password" id="resetPwInput" placeholder="Enter new password" minlength="12" maxlength="72" autocomplete="new-password" required>
                 </div>
                 <button type="submit" class="submit-btn" id="resetPwSubmit">
                     <span>Reset Password</span>
@@ -408,9 +425,15 @@ $admin_name = $_SESSION['user_name'];
             </div>
         </div>
     </div>
+    <?php require __DIR__ . '/partials/dashboard-campus-explorer.php'; ?>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="js/model_viewer.js?v=<?= filemtime(__DIR__ . '/js/model_viewer.js') ?>"></script>
+    <script src="js/dashboard-campus-explorer.js?v=<?= filemtime(__DIR__ . '/js/dashboard-campus-explorer.js') ?>"></script>
     <script src="js/action-loading.js"></script>
     <script src="js/release-announcement.js"></script>
     <script src="js/page-transition.js"></script>
+    <script src="js/dashboard-sidebar.js?v=<?= filemtime(__DIR__ . '/js/dashboard-sidebar.js') ?>"></script>
     <script src="js/admin.js?v=<?= filemtime(__DIR__ . '/js/admin.js') ?>"></script>
 </body>
 </html>

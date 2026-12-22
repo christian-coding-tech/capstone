@@ -34,7 +34,6 @@ function publishCampusUpdate(): bool
         '-t', $topic,
         '-m', $payload,
         '-q', '1',
-        '-W', '5',
         '-u', $username,
         '-P', $password
     ];

@@ -1,0 +1,4 @@
+topic read campus/reservations/changed
+
+user campus-publisher
+topic write campus/reservations/changed

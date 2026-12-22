@@ -125,6 +125,7 @@
                     <i class="fa-solid fa-arrow-right"></i>
                 </button>
             </form>
+            <a class="forgot-password-link" href="password_reset.php">Forgot your password?</a>
         </div>
     </div>
 

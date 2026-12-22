@@ -124,6 +124,48 @@
             </div>
             <ol class="update-log-list">
                 <li class="update-log-item">
+                    <span class="update-log-icon"><i class="fa-solid fa-key"></i></span>
+                    <div>
+                        <h3>Secure account recovery</h3>
+                        <p>Request a one-time password reset link by matching your campus user ID and registered email address.</p>
+                    </div>
+                </li>
+                <li class="update-log-item">
+                    <span class="update-log-icon"><i class="fa-solid fa-cube"></i></span>
+                    <div>
+                        <h3>Separate 3D navigation shortcut</h3>
+                        <p>Open the campus explorer from its own sidebar shortcut without changing your dashboard tabs.</p>
+                    </div>
+                </li>
+                <li class="update-log-item">
+                    <span class="update-log-icon"><i class="fa-solid fa-lock"></i></span>
+                    <div>
+                        <h3>Account-only event posts</h3>
+                        <p>Approved events have a private post link for signed-in campus accounts; visitors see the calendar listing without post links.</p>
+                    </div>
+                </li>
+                <li class="update-log-item">
+                    <span class="update-log-icon"><i class="fa-solid fa-angles-left"></i></span>
+                    <div>
+                        <h3>Customizable dashboard space</h3>
+                        <p>Minimize the dashboard menu to an icon-only side rail on both desktop and mobile.</p>
+                    </div>
+                </li>
+                <li class="update-log-item">
+                    <span class="update-log-icon"><i class="fa-solid fa-table-columns"></i></span>
+                    <div>
+                        <h3>Cleaner dashboard navigation</h3>
+                        <p>Student, teacher, and admin dashboards keep navigation in a vertical sidebar beside tab content on both desktop and mobile.</p>
+                    </div>
+                </li>
+                <li class="update-log-item">
+                    <span class="update-log-icon"><i class="fa-solid fa-right-to-bracket"></i></span>
+                    <div>
+                        <h3>Clearer sign-in access</h3>
+                        <p>The Log in button is clearly labeled and positioned in the header for easy access on desktop and mobile.</p>
+                    </div>
+                </li>
+                <li class="update-log-item">
                     <span class="update-log-icon"><i class="fa-solid fa-mobile-screen-button"></i></span>
                     <div>
                         <h3>Better on mobile</h3>

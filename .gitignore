@@ -1,1 +1,6 @@
 config.php
+imo_config.php
+/vendor/
+/.phpunit.cache/
+.env
+.env.*

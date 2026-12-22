@@ -80,26 +80,40 @@ function seedEventAttendees(PDO $pdo, ?int $reservationId = null): void
 
 function eventRoleAllowed(PDO $pdo, int $reservationId, array $session): bool
 {
-    if (($session['role'] ?? '') === 'admin') return true;
+    $userId = (int) ($session['user_id'] ?? 0);
+    $role = (string) ($session['role'] ?? '');
+    if ($userId < 1 || !in_array($role, ['admin', 'teacher', 'student'], true)) {
+        return false;
+    }
+
+    $activeUser = $pdo->prepare("SELECT 1 FROM users WHERE id = ? AND role = ? AND status = 'active'");
+    $activeUser->execute([$userId, $role]);
+    if (!$activeUser->fetchColumn()) {
+        return false;
+    }
+    if ($role === 'admin') return true;
+
     $stmt = $pdo->prepare("SELECT r.teacher_id
         FROM reservations r JOIN users host ON host.id = r.teacher_id
         WHERE r.id = ? AND host.status = 'active'");
     $stmt->execute([$reservationId]);
     $teacherId = $stmt->fetchColumn();
-    if (($session['role'] ?? '') === 'teacher' && (int) $teacherId === (int) ($session['user_id'] ?? 0)) {
+    if ($role === 'teacher' && (int) $teacherId === $userId) {
         return true;
     }
 
     $authorization = $pdo->prepare("SELECT 1 FROM event_scan_authorizations a
         JOIN users u ON u.id = a.user_id
         WHERE a.reservation_id = ? AND a.user_id = ? AND u.status = 'active' AND u.role IN ('student', 'teacher')");
-    $authorization->execute([$reservationId, (int) ($session['user_id'] ?? 0)]);
+    $authorization->execute([$reservationId, $userId]);
     return (bool) $authorization->fetchColumn();
 }
 
 function eventHostIsTeacher(PDO $pdo, int $reservationId, int $userId): bool
 {
-    $stmt = $pdo->prepare('SELECT 1 FROM reservations WHERE id = ? AND teacher_id = ?');
+    $stmt = $pdo->prepare("SELECT 1 FROM reservations r
+        JOIN users u ON u.id = r.teacher_id
+        WHERE r.id = ? AND r.teacher_id = ? AND u.role = 'teacher' AND u.status = 'active'");
     $stmt->execute([$reservationId, $userId]);
     return (bool) $stmt->fetchColumn();
 }

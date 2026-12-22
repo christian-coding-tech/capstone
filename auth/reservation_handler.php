@@ -2,6 +2,7 @@
 session_start();
 require_once '../db/connection.php';
 require_once 'mqtt_helper.php';
+require_once __DIR__ . '/reservation_helpers.php';
 header('Content-Type: application/json');
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
@@ -81,18 +82,7 @@ if (isset($_FILES['proposal_pdf']) && $_FILES['proposal_pdf']['error'] === UPLOA
 }
 
 // ── Check for conflicts ──
-$conflict = $pdo->prepare("
-    SELECT id FROM reservations
-    WHERE venue_id = ?
-    AND date_of_use = ?
-    AND status = 'approved'
-    AND (
-        (time_start < ? AND time_end > ?)
-    )
-");
-$conflict->execute([$venue_id, $date_of_use, $time_end, $time_start]);
-
-if ($conflict->fetch()) {
+if (hasApprovedReservationConflict($pdo, (int) $venue_id, $date_of_use, $time_start, $time_end)) {
     echo json_encode([
         'success' => false,
         'message' => 'This venue is already booked and approved for that date and time. Please choose a different date, time, or venue.'

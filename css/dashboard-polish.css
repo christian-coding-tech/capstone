@@ -558,7 +558,7 @@ body.scanner-open .fab-btn { visibility: hidden !important; pointer-events: none
 .event-rejection-reason strong { color: #ffc0c7; }
 
 .account-notifications { position: relative; z-index: 60; display: flex; align-items: center; }
-.notification-bell { position: relative; display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid var(--portal-line); border-radius: 13px; background: rgba(255,255,255,0.05); color: #c5e5fb; font-size: 1rem; cursor: pointer; transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease; }
+.notification-bell { position: relative; display: grid; width: 46px; height: 46px; place-items: center; border: 1px solid var(--portal-line); border-radius: 13px; background: rgba(255,255,255,0.05); color: #c5e5fb; font-size: 1rem; cursor: pointer; transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease; }
 .notification-bell:hover, .notification-bell[aria-expanded="true"] { transform: translateY(-1px); border-color: rgba(125,196,245,0.45); background: rgba(74,144,217,0.16); }
 .notification-count { position: absolute; top: -6px; right: -6px; display: grid; min-width: 19px; height: 19px; padding: 0 4px; place-items: center; border: 2px solid #0b1220; border-radius: 999px; background: #e45f72; color: white; font-size: 0.62rem; font-weight: 800; }
 .notification-count[hidden] { display: none; }
@@ -691,7 +691,7 @@ body.scanner-open .fab-btn { visibility: hidden !important; pointer-events: none
     .header-right { position: relative; flex: 0 0 auto; gap: 8px; }
     .header-right > div { max-width: 30vw; overflow: hidden; font-size: 0.72rem; text-overflow: ellipsis; white-space: nowrap; }
     .header-right > .account-notifications { max-width: none; overflow: visible; }
-    .notification-bell { width: 36px; height: 36px; }
+    .notification-bell { width: 44px; height: 44px; }
     .logout-btn { padding: 8px 10px; }
     .logout-btn span { display: none; }
     /* Anchor the popover to .header-right so it can never slide past the viewport edge. */

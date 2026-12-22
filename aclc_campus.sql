@@ -266,7 +266,8 @@ ALTER TABLE `login_logs`
 --
 ALTER TABLE `password_resets`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `user_id` (`user_id`);
+  ADD KEY `user_id` (`user_id`),
+  ADD KEY `password_reset_token_lookup` (`token`);
 
 --
 -- Indexes for table `reservations`
