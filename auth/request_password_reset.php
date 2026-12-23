@@ -34,7 +34,7 @@ try {
 
     if ($request !== null) {
         try {
-            $url = buildPasswordResetUrl((string) getenv('APP_BASE_URL'), $request['token']);
+            $url = buildPasswordResetUrl(campusAppSetting('APP_BASE_URL'), $request['token']);
             sendPasswordResetEmail($request['email'], $url);
         } catch (Throwable $error) {
             invalidatePasswordResetToken($pdo, $request['token_hash']);

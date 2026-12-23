@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">ACLC Navigation</string>
+    <string name="update_available">App update available</string>
+    <string name="update_message">Version %1$s is ready to download.</string>
+    <string name="download_update">Download update</string>
+    <string name="update_later">Later</string>
+    <string name="update_download_error">Could not open the update download. Try again later.</string>
+</resources>

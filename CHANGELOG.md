@@ -1,5 +1,14 @@
 # Update log
 
+## 2026-12-22 — InfinityFree deployment package
+
+- Added an upload-ready website bundle, a production schema without demo accounts, and hosting configuration instructions.
+- Removed database credentials from application source and disabled local MQTT defaults on non-local hosting.
+
+## 2026-12-22 — ACLC Navigation Android app
+
+- Added a logo-branded Android app and a landing-page download button for the installable APK.
+
 ## 2026-12-22 — Separate dashboard 3D shortcut
 
 - Separated the 3D navigation shortcut from the dashboard tab group while keeping the campus explorer in its previous modal format for all account types.

@@ -1,0 +1,21 @@
+<?php
+
+if (!defined('GEMINI_API_KEY')) {
+    define('GEMINI_API_KEY', '');
+}
+
+return [
+    'DB_HOST' => 'YOUR_INFINITYFREE_DATABASE_HOST',
+    'DB_NAME' => 'YOUR_INFINITYFREE_DATABASE_NAME',
+    'DB_USER' => 'YOUR_INFINITYFREE_DATABASE_USERNAME',
+    'DB_PASSWORD' => 'REPLACE_WITH_YOUR_DATABASE_PASSWORD',
+    'DB_PORT' => 3306,
+    'APP_BASE_URL' => 'https://your-site.infinityfreeapp.com',
+    'SMTP_HOST' => '',
+    'SMTP_PORT' => 587,
+    'SMTP_ENCRYPTION' => 'tls',
+    'SMTP_USERNAME' => '',
+    'SMTP_PASSWORD' => '',
+    'SMTP_FROM_EMAIL' => '',
+    'SMTP_FROM_NAME' => 'ACLC Fatima Campus',
+];

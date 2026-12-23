@@ -1,0 +1,7 @@
+<resources>
+    <color name="brand_blue">#252D82</color>
+    <color name="brand_red">#E31E2B</color>
+    <color name="white">#FFFFFF</color>
+    <color name="text_primary">#172033</color>
+    <color name="text_secondary">#586174</color>
+</resources>

@@ -3,8 +3,22 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, private');
 
 $url = getenv('MQTT_WS_URL');
-$url = $url === false || $url === '' ? 'ws://localhost:9001' : $url;
+$requestHost = strtolower(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? ''));
+$isLocalRequest = in_array($requestHost, ['localhost', '127.0.0.1', '::1'], true);
+$enabled = $url !== false && $url !== '';
+
+if (!$enabled && $isLocalRequest) {
+    $url = 'ws://localhost:9001';
+    $enabled = true;
+}
+
 $topic = getenv('MQTT_TOPIC') ?: 'campus/reservations/changed';
+
+if (!$enabled) {
+    echo json_encode(['success' => true, 'enabled' => false, 'url' => '', 'topic' => $topic]);
+    exit;
+}
+
 $parsedUrl = parse_url($url);
 
 if (!$parsedUrl || !in_array($parsedUrl['scheme'] ?? '', ['ws', 'wss'], true)
@@ -19,7 +33,7 @@ if (!$parsedUrl || !in_array($parsedUrl['scheme'] ?? '', ['ws', 'wss'], true)
 
 echo json_encode([
     'success' => true,
-    'enabled' => true,
+    'enabled' => $enabled,
     'url' => $url,
     'topic' => $topic
 ]);

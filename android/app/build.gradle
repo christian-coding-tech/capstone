@@ -1,0 +1,21 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'edu.aclc.navigation'
+    compileSdk 35
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    defaultConfig {
+        applicationId 'edu.aclc.navigation'
+        minSdk 24
+        targetSdk 34
+        versionCode 3
+        versionName '1.2'
+        buildConfigField 'String', 'CAMPUS_SITE_URL', '"https://3Dcampus.infinityfree.me/"'
+    }
+}

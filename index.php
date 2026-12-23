@@ -53,6 +53,9 @@
                     <button class="login-btn feedback-btn" id="feedbackToggle">
                         <i class="fa-solid fa-clipboard-check"></i>Send feedback
                     </button>
+                    <a class="login-btn app-download-btn" href="downloads/ACLC-Navigation.apk" download="ACLC-Navigation.apk">
+                        <i class="fa-solid fa-download" aria-hidden="true"></i>Download ACLC Navigation app
+                    </a>
                     <div class="login-trust"><i class="fa-solid fa-shield-halved"></i><span>Built for ACLC Fatima Campus students and staff</span></div>
                 </div>
             </div>
@@ -123,6 +126,13 @@
                 <span class="update-log-badge"><i class="fa-solid fa-sparkles"></i> Fresh for campus</span>
             </div>
             <ol class="update-log-list">
+                <li class="update-log-item">
+                    <span class="update-log-icon"><i class="fa-brands fa-android" aria-hidden="true"></i></span>
+                    <div>
+                        <h3>ACLC Navigation Android app</h3>
+                        <p>Download the campus app from this page and install it on an Android device.</p>
+                    </div>
+                </li>
                 <li class="update-log-item">
                     <span class="update-log-icon"><i class="fa-solid fa-key"></i></span>
                     <div>

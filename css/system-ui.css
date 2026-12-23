@@ -2793,3 +2793,16 @@ body {
     width: min(1600px, 100%);
     max-width: 1600px;
 }
+
+.app-download-btn {
+    border: 2px solid var(--brand-navy);
+    background: var(--brand-navy);
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(37, 45, 130, 0.18);
+}
+
+.app-download-btn:hover {
+    border-color: #1d255f;
+    background: #1d255f;
+    color: #fff;
+}

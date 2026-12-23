@@ -59,6 +59,20 @@ aclc_campus.sql        Database schema with retained account and venue records
 8. Optionally add the Gemini API key to the project configuration used by `auth/nav_chatbot_handler.php`. Campus facility and event answers use the local database and do not require the Gemini key or internet access.
 9. Open the application at `http://localhost/capstone/`.
 
+## Android app
+
+The landing page includes a download button for [ACLC-Navigation.apk](downloads/ACLC-Navigation.apk). The app opens `https://3Dcampus.infinityfree.me/` directly in a full-screen WebView, so its layout and database-backed features come from the same website as a browser. Users do not need to enter a website URL. The Android app is installed locally, but its website and database remain hosted online; the app does not connect directly to MySQL or store database credentials.
+
+The app checks `app_update.php` at launch and every six hours while open. The endpoint reads the latest active release from the website database. When its version is newer, the app displays a download prompt; Android then asks the user to confirm installation. The app never contains database credentials.
+
+To publish an app update, increment `versionCode` and `versionName` in `android/app/build.gradle`, build and sign the APK with the same signing key as the previously installed app, upload it to `downloads/ACLC-Navigation.apk`, and add the new version to `app_releases` as described in [INFINITYFREE-UPLOAD.md](INFINITYFREE-UPLOAD.md). The checked-in APK is a debug-signed build for installation and testing. To rebuild it, open `android` in Android Studio or run `gradlew.bat assembleDebug` from that folder with JDK 17 and Android SDK Platform 35 installed; copy `android/app/build/outputs/apk/debug/app-debug.apk` to `downloads/ACLC-Navigation.apk`. Production distribution should use an organization-managed release signing key.
+
+## InfinityFree deployment
+
+The hosting package and setup instructions are in [INFINITYFREE-UPLOAD.md](INFINITYFREE-UPLOAD.md). The package uses the production-only schema `db/infinityfree-schema.sql`, which omits the development sample accounts and schedules; do not import the local demo data in `aclc_campus.sql` into a public site. Create the first administrator yourself with a password hash.
+
+Database settings belong in an ignored `config.php`, copied from [config.php.example](config.php.example); do not commit real hosting credentials. A database password was removed from the connection source, so rotate it in the hosting control panel before deployment.
+
 ### Event attendance feature
 
 - Existing databases imported from an older starter dump may run `db/clean_seed_activity_migration.sql` once to remove only the exact sample feedback, reservation, and admin-state rows. It never deletes user accounts or venue records. Fresh imports already omit sample activity.

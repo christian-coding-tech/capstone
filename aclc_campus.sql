@@ -495,6 +495,23 @@ CREATE TABLE `event_calendar_links` (
     FOREIGN KEY (`reservation_id`) REFERENCES `reservations` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+CREATE TABLE `app_releases` (
+  `version_code` int(10) unsigned NOT NULL,
+  `version_name` varchar(32) NOT NULL,
+  `apk_path` varchar(255) NOT NULL DEFAULT 'downloads/ACLC-Navigation.apk',
+  `release_notes` varchar(500) DEFAULT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `released_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`version_code`),
+  KEY `app_releases_active_version` (`is_active`,`version_code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+INSERT INTO `app_releases`
+  (`version_code`, `version_name`, `apk_path`, `release_notes`, `is_active`)
+VALUES
+  (3, '1.2', 'downloads/ACLC-Navigation.apk',
+   'Opens the campus website directly in the app.', 1);
+
 INSERT INTO `facility_schedules` (`facility_name`, `title`, `day_of_week`, `time_start`, `time_end`, `details`)
 VALUES ('Room 101', 'Demonstration schedule', 'Monday', '09:00:00', '11:00:00',
         'Sample schedule for demonstration. Admins can edit or replace this entry.');

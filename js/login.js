@@ -108,7 +108,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 loginSubmit.querySelector('span').textContent = 'Redirecting...';
                 window.PageTransition.navigate(data.redirect);
             } else {
-                loginError.textContent = data.message || 'Unable to sign in. Please try again.';
+                loginError.textContent = data.message || data.error || 'Unable to sign in. Please try again.';
                 loginError.classList.add('visible');
                 if (window.ActionLoading) window.ActionLoading.hide();
                 loginSubmit.disabled = false;
