@@ -4,8 +4,9 @@ document.addEventListener('DOMContentLoaded', () => {
     let activeTab = 'pending';
     let dateFrom  = '';
     let dateTo    = '';
-    let calYear   = new Date().getFullYear();
-    let calMonth  = new Date().getMonth() + 1;
+    const currentDate = CampusTime.todayParts();
+    let calYear   = currentDate.year;
+    let calMonth  = currentDate.month;
     let calSearch = '';
     let calData   = [];
     let teacherSearch = '';
@@ -117,8 +118,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function formatDate(s) {
         if (!s) return '—';
-        const d = new Date(s + 'T00:00:00');
-        return d.toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' });
+        return CampusTime.formatDate(s, { year: 'numeric', month: 'long', day: 'numeric' });
     }
 
     function formatTime(s) {
@@ -130,8 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function formatDateTime(s) {
         if (!s) return '—';
-        const d = new Date(s);
-        return d.toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        return CampusTime.formatDateTime(s, { month: 'short' });
     }
 
     function initials(name) {
@@ -1005,9 +1004,9 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderCalendar() {
         const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
         const dayNames   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-        const firstDay   = new Date(calYear, calMonth - 1, 1).getDay();
-        const daysInMonth = new Date(calYear, calMonth, 0).getDate();
-        const today      = new Date();
+        const firstDay   = CampusTime.calendarDate(calYear, calMonth - 1, 1).getUTCDay();
+        const daysInMonth = CampusTime.calendarDate(calYear, calMonth, 0).getUTCDate();
+        const today      = CampusTime.todayParts();
 
         const eventsByDay = {};
         calData.forEach(r => {
@@ -1021,7 +1020,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         for (let d = 1; d <= daysInMonth; d++) {
             const events   = eventsByDay[d] || [];
-            const isToday  = d === today.getDate() && calMonth === today.getMonth() + 1 && calYear === today.getFullYear();
+            const isToday  = d === today.day && calMonth === today.month && calYear === today.year;
             const hasEvents = events.length > 0;
             const pills    = events.slice(0, 2).map(e => `<span class="cal-event-pill">${e.venue_name}</span>`).join('');
             const more     = events.length > 2 ? `<span class="cal-event-pill">+${events.length - 2} more</span>` : '';

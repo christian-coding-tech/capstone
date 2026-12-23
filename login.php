@@ -170,6 +170,7 @@
             </div>
         </div>
     </div>
+    <script src="js/campus-time.js?v=<?= filemtime(__DIR__ . '/js/campus-time.js') ?>"></script>
     <script src="js/action-loading.js"></script>
     <script src="js/page-transition.js"></script>
     <script src="js/login.js?v=<?= filemtime(__DIR__ . '/js/login.js') ?>"></script>

@@ -2,7 +2,7 @@
     const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[char]));
-    const dateLabel = value => new Date(`${value}T00:00:00`).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
+    const dateLabel = value => CampusTime.formatDate(value, { year: 'numeric', month: 'short', day: 'numeric' });
     const timeLabel = value => {
         const [hour, minute] = value.split(':');
         return `${Number(hour) % 12 || 12}:${minute} ${Number(hour) >= 12 ? 'PM' : 'AM'}`;
@@ -20,9 +20,7 @@
                 if (person.is_late) counts.late++;
                 if (person.checked_out_at) counts.checkedOut++;
             });
-            const formatTimestamp = value => value
-                ? new Date(String(value).replace(' ', 'T')).toLocaleString('en-PH')
-                : '—';
+            const formatTimestamp = value => CampusTime.formatDateTime(value);
             host.innerHTML = `<section class="attendance-roster">
                 <div class="attendance-summary">
                     <span><strong>${counts.attended}</strong> attended</span>
@@ -106,9 +104,7 @@
                         detailCard.className = 'scan-attendee-details';
                         overlay.querySelector('.scanner-box').appendChild(detailCard);
                     }
-                    const dateTime = value => value
-                        ? new Date(String(value).replace(' ', 'T')).toLocaleString('en-PH')
-                        : '—';
+                    const dateTime = value => CampusTime.formatDateTime(value);
                     const arrivalStatus = details.checked_in_at
                         ? (details.is_late ? 'Late' : 'On time')
                         : (details.is_late ? 'Late arrival' : 'Not checked in');
@@ -271,8 +267,8 @@
 
     function getEventCategory(event, now = new Date()) {
         if (event.status === 'rejected') return 'rejected';
-        const startsAt = new Date(`${event.date_of_use}T${event.time_start}`);
-        const endsAt = new Date(`${event.date_of_use}T${event.time_end}`);
+        const startsAt = CampusTime.parse(`${event.date_of_use} ${event.time_start}`);
+        const endsAt = CampusTime.parse(`${event.date_of_use} ${event.time_end}`);
         if (endsAt < now) return 'history';
         if (startsAt <= now) return 'ongoing';
         return 'hosted';
@@ -287,8 +283,8 @@
             const now = new Date();
             const eligible = data.data.filter(event => {
                 if (event.status !== 'approved' || !Number(event.can_scan)) return false;
-                const startsAt = new Date(`${event.date_of_use}T${event.time_start}`);
-                const endsAt = new Date(`${event.date_of_use}T${event.time_end}`);
+                const startsAt = CampusTime.parse(`${event.date_of_use} ${event.time_start}`);
+                const endsAt = CampusTime.parse(`${event.date_of_use} ${event.time_end}`);
                 const checkInWindow = now >= new Date(startsAt.getTime() - 30 * 60 * 1000) && now <= endsAt;
                 return checkInWindow || Number(event.pending_checkout_count) > 0;
             });

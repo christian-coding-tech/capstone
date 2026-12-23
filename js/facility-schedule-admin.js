@@ -7,7 +7,7 @@
         const [hour, minute] = String(value || '').split(':');
         return `${Number(hour) % 12 || 12}:${minute || '00'} ${Number(hour) >= 12 ? 'PM' : 'AM'}`;
     };
-    const dateLabel = value => new Date(`${value}T00:00:00`).toLocaleDateString('en-PH', {
+    const dateLabel = value => CampusTime.formatDate(value, {
         year: 'numeric', month: 'short', day: 'numeric'
     });
 
@@ -47,7 +47,7 @@
                 : '<tr><td colspan="5" class="facility-schedule-empty">No facility schedules yet. Add one or import a CSV.</td></tr>';
             const historyRows = data.history.length
                 ? data.history.map(entry => `<details class="facility-schedule-history-entry">
-                    <summary><span>${escapeHtml(entry.action)} · ${escapeHtml(entry.facility_name)}</span><time>${escapeHtml(new Date(String(entry.changed_at).replace(' ', 'T')).toLocaleString('en-PH'))}</time></summary>
+                    <summary><span>${escapeHtml(entry.action)} · ${escapeHtml(entry.facility_name)}</span><time>${escapeHtml(CampusTime.formatDateTime(entry.changed_at))}</time></summary>
                     <p><strong>Changed by:</strong> ${escapeHtml(entry.admin_name || 'System')}</p>
                     <p><strong>Reason:</strong> ${escapeHtml(entry.reason)}</p>
                     <div class="facility-schedule-history-values">

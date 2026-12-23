@@ -2539,6 +2539,23 @@ body {
     scrollbar-width: thin;
 }
 
+@media (min-width: 901px) {
+    .dashboard-sidebar {
+        position: fixed;
+        top: 96px;
+        bottom: 16px;
+        left: max(12px, calc((100vw - 1600px) / 2 + 12px));
+        width: 250px;
+        max-height: none;
+        z-index: 30;
+    }
+
+    .dashboard-workspace > .dashboard-sidebar { grid-area: 1 / 1; }
+    .dashboard-workspace > .dashboard-workspace-content { grid-area: 1 / 2; }
+
+    .dashboard-workspace.is-sidebar-collapsed .dashboard-sidebar { width: 76px; }
+}
+
 .dashboard-sidebar-header {
     display: flex;
     align-items: center;

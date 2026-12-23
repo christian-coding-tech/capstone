@@ -50,14 +50,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function formatDate(dateStr) {
         if (!dateStr) return '—';
-        const d = new Date(dateStr + 'T00:00:00');
-        return d.toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' });
+        return CampusTime.formatDate(dateStr, { year: 'numeric', month: 'long', day: 'numeric' });
     }
 
     function formatDateTime(s) {
         if (!s) return '—';
-        const d = new Date(s);
-        return d.toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        return CampusTime.formatDateTime(s, { month: 'short' });
     }
 
     function formatTime(timeStr) {

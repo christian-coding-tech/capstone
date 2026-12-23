@@ -73,6 +73,8 @@ The hosting package and setup instructions are in [INFINITYFREE-UPLOAD.md](INFIN
 
 Database settings belong in an ignored `config.php`, copied from [config.php.example](config.php.example); do not commit real hosting credentials. A database password was removed from the connection source, so rotate it in the hosting control panel before deployment.
 
+The application uses Philippine time (`Asia/Manila`, UTC+08:00) for PHP date handling, MySQL sessions, event checks, calendars, and displayed timestamps, regardless of the hosting server or device timezone.
+
 ### Event attendance feature
 
 - Existing databases imported from an older starter dump may run `db/clean_seed_activity_migration.sql` once to remove only the exact sample feedback, reservation, and admin-state rows. It never deletes user accounts or venue records. Fresh imports already omit sample activity.

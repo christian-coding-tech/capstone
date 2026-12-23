@@ -10,14 +10,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[char]));
-    const displayDate = value => new Date(`${value}T00:00:00`).toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' });
+    const displayDate = value => CampusTime.formatDate(value, { year: 'numeric', month: 'long', day: 'numeric' });
     const displayTime = value => {
         const [hour, minute] = value.split(':');
         return `${Number(hour) % 12 || 12}:${minute} ${Number(hour) >= 12 ? 'PM' : 'AM'}`;
     };
-    const displayTimestamp = value => value
-        ? new Date(String(value).replace(' ', 'T')).toLocaleString('en-PH')
-        : '—';
+    const displayTimestamp = value => CampusTime.formatDateTime(value);
 
     function render() {
         const visible = events.filter(event => activeHistory === 'upcoming'
@@ -36,7 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         content.innerHTML = visible.map(event => {
             const canAttend = Number(event.is_attendee) && (event.history_state === 'upcoming' || event.history_state === 'ongoing');
-            const eventEnded = new Date(`${event.date_of_use}T${event.time_end}`) < new Date();
+            const eventEnded = CampusTime.parse(`${event.date_of_use} ${event.time_end}`) < new Date();
             const canCheckInWithQr = canAttend && event.attendance_status === 'registered' && !eventEnded;
             const canCheckOutWithQr = event.attendance_status === 'attended' && event.checked_in_at && !event.checked_out_at;
             const qrIsActive = canCheckInWithQr || canCheckOutWithQr;

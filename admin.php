@@ -410,6 +410,7 @@ $admin_name = $_SESSION['user_name'];
         </div>
     </div>
 
+    <script src="js/campus-time.js?v=<?= filemtime(__DIR__ . '/js/campus-time.js') ?>"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
     <script src="js/event-tools.js?v=<?= filemtime(__DIR__ . '/js/event-tools.js') ?>"></script>
     <script src="js/facility-schedule-admin.js?v=<?= filemtime(__DIR__ . '/js/facility-schedule-admin.js') ?>"></script>

@@ -1,5 +1,7 @@
 <?php
 
+date_default_timezone_set('Asia/Manila');
+
 function campusAppConfig(): array
 {
     static $config = null;

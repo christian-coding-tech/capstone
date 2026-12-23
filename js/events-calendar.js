@@ -5,7 +5,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const eventList = document.getElementById('publicCalendarEvents');
     const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    let shownDate = new Date();
+    const currentDate = CampusTime.todayParts();
+    let shownYear = currentDate.year;
+    let shownMonth = currentDate.month - 1;
     let events = [];
     let selectedDate = '';
     let loadingMonth = false;
@@ -35,11 +37,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function drawCalendar() {
-        const year = shownDate.getFullYear();
-        const month = shownDate.getMonth();
+        const year = shownYear;
+        const month = shownMonth;
         monthLabel.textContent = `${monthNames[month]} ${year}`;
-        const firstDay = new Date(year, month, 1).getDay();
-        const days = new Date(year, month + 1, 0).getDate();
+        const firstDay = CampusTime.calendarDate(year, month, 1).getUTCDay();
+        const days = CampusTime.calendarDate(year, month + 1, 0).getUTCDate();
         const daysWithEvents = new Set(events.map(event => event.date_of_use));
         let markup = dayNames.map(day => `<span class="public-calendar-weekday">${day}</span>`).join('');
         for (let index = 0; index < firstDay; index++) markup += '<span class="public-calendar-blank"></span>';
@@ -54,24 +56,24 @@ document.addEventListener('DOMContentLoaded', () => {
     async function loadMonth(quiet = false) {
         if (loadingMonth) return;
         loadingMonth = true;
-        const requestMonth = shownDate.getMonth();
-        const requestYear = shownDate.getFullYear();
+        const requestMonth = shownMonth;
+        const requestYear = shownYear;
         if (!quiet) calendar.innerHTML = '<p class="public-calendar-loading">Loading calendar…</p>';
         try {
             const response = await fetch(`auth/public_events.php?month=${requestMonth + 1}&year=${requestYear}`, { cache: 'no-store' });
             const data = await response.json();
             if (!response.ok || !data.success) throw new Error('Calendar unavailable.');
-            if (requestMonth !== shownDate.getMonth() || requestYear !== shownDate.getFullYear()) return;
+            if (requestMonth !== shownMonth || requestYear !== shownYear) return;
             const changed = !hasLoadedMonth || JSON.stringify(events) !== JSON.stringify(data.data);
             if (changed) {
                 events = data.data;
                 hasLoadedMonth = true;
                 drawCalendar();
             }
-            if (!selectedDate || !selectedDate.startsWith(`${shownDate.getFullYear()}-${String(shownDate.getMonth() + 1).padStart(2, '0')}`)) {
-                const today = new Date();
-                selectedDate = today.getFullYear() === shownDate.getFullYear() && today.getMonth() === shownDate.getMonth()
-                    ? `${shownDate.getFullYear()}-${String(shownDate.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
+            if (!selectedDate || !selectedDate.startsWith(`${shownYear}-${String(shownMonth + 1).padStart(2, '0')}`)) {
+                const today = CampusTime.todayParts();
+                selectedDate = today.year === shownYear && today.month - 1 === shownMonth
+                    ? CampusTime.today()
                     : '';
             }
             if (selectedDate) showEvents(selectedDate);
@@ -84,8 +86,24 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    document.getElementById('publicCalPrev').addEventListener('click', () => { shownDate.setMonth(shownDate.getMonth() - 1); loadMonth(); });
-    document.getElementById('publicCalNext').addEventListener('click', () => { shownDate.setMonth(shownDate.getMonth() + 1); loadMonth(); });
+    document.getElementById('publicCalPrev').addEventListener('click', () => {
+        if (shownMonth === 0) {
+            shownMonth = 11;
+            shownYear--;
+        } else {
+            shownMonth--;
+        }
+        loadMonth();
+    });
+    document.getElementById('publicCalNext').addEventListener('click', () => {
+        if (shownMonth === 11) {
+            shownMonth = 0;
+            shownYear++;
+        } else {
+            shownMonth++;
+        }
+        loadMonth();
+    });
     loadMonth();
     document.addEventListener('campus:realtime-update', () => loadMonth(true));
     document.addEventListener('campus:realtime-connected', () => loadMonth(true));

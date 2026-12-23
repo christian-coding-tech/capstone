@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[char]));
-    const dateLabel = value => new Date(`${value}T00:00:00`).toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' });
+    const dateLabel = value => CampusTime.formatDate(value, { year: 'numeric', month: 'long', day: 'numeric' });
     const timeLabel = value => {
         const [hour, minute] = value.split(':');
         return `${Number(hour) % 12 || 12}:${minute} ${Number(hour) >= 12 ? 'PM' : 'AM'}`;
@@ -56,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span><i class="fa-solid fa-calendar"></i> ${escapeHtml(dateLabel(proposal.date_of_use))}</span>
                         <span><i class="fa-solid fa-clock"></i> ${escapeHtml(timeLabel(proposal.time_start))} – ${escapeHtml(timeLabel(proposal.time_end))}</span>
                     </div>
-                    ${proposal.status === 'pending_review' ? `<p class="proposal-deadline">Teacher review due by ${escapeHtml(new Date(proposal.deadline_at.replace(' ', 'T')).toLocaleString('en-PH'))}</p>` : ''}
+                    ${proposal.status === 'pending_review' ? `<p class="proposal-deadline">Teacher review due by ${escapeHtml(CampusTime.formatDateTime(proposal.deadline_at))}</p>` : ''}
                     ${reason ? `<p class="proposal-reason"><strong>Update:</strong> ${escapeHtml(reason)}</p>` : ''}
                     ${pdf}
                 </div>

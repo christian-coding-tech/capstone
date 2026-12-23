@@ -32,7 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         list.innerHTML = data.data.map(item => `<a class="notification-item ${item.is_read ? '' : 'is-unread'}" href="${escapeHtml(item.href)}">
             <span class="notification-item-icon"><i class="fa-solid ${item.kind === 'event' ? 'fa-calendar-check' : 'fa-file-signature'}"></i></span>
-            <span class="notification-item-copy"><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.detail)}</span><small>${escapeHtml(new Date(item.created_at.replace(' ', 'T')).toLocaleString('en-PH'))}</small></span>
+            <span class="notification-item-copy"><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.detail)}</span><small>${escapeHtml(CampusTime.formatDateTime(item.created_at))}</small></span>
             ${item.is_read ? '' : '<i class="notification-unread-dot" aria-label="Unread"></i>'}
         </a>`).join('');
     }

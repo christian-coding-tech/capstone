@@ -30,6 +30,8 @@ SMTP settings are optional, but password recovery email will remain unavailable 
 
 The `.htaccess` rules protect the configuration file and database helper from direct web requests. Keep those files in place.
 
+Application dates and times use Philippine time (`Asia/Manila`, UTC+08:00). The PHP code and each database connection set this automatically; no InfinityFree server timezone setting is needed.
+
 ## 3. Upload the site
 
 The InfinityFree File Manager has a 10 MB limit per uploaded file, so the complete deployment ZIP cannot be uploaded there. Smaller File Manager parts are in `downloads/infinityfree-file-manager/`: upload `FileManager-Upload-Part-01.zip` through `FileManager-Upload-Part-05.zip`, plus `Vendor-PHPMailer-runtime.zip`. Every archive is under 10 MB and contains files with paths relative to `htdocs`. If File Manager offers **Extract** for uploaded ZIP files, upload one part at a time into the website's `htdocs` directory, extract it there, and delete that part ZIP before uploading the next one.

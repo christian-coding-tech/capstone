@@ -9,8 +9,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!launcher || !modal || !closeButton || !monthLabel || !eventList || !eventDetail || !modelStatus) return;
 
     const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-    let shownDate = new Date();
-    shownDate.setDate(1);
+    const currentDate = CampusTime.todayParts();
+    let shownYear = currentDate.year;
+    let shownMonth = currentDate.month - 1;
     let events = [];
     let selectedEvent = null;
     let selectedFacility = '';
@@ -22,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return match ? `Room ${match[1]}` : '';
     };
     const eventLocation = event => eventRoom(event) || event.venue_name || '';
-    const formatDate = value => new Date(`${value}T00:00:00`).toLocaleDateString('en-PH', {
+    const formatDate = value => CampusTime.formatDate(value, {
         month: 'short',
         day: 'numeric',
         year: 'numeric'
@@ -126,8 +127,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function loadEvents() {
         const currentRequestId = ++requestId;
-        const month = shownDate.getMonth();
-        const year = shownDate.getFullYear();
+        const month = shownMonth;
+        const year = shownYear;
         monthLabel.textContent = `${monthNames[month]} ${year}`;
         eventList.textContent = 'Loading approved events…';
         try {
@@ -182,11 +183,21 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.getElementById('dashboardCampusPrevious').addEventListener('click', () => {
-        shownDate.setMonth(shownDate.getMonth() - 1);
+        if (shownMonth === 0) {
+            shownMonth = 11;
+            shownYear--;
+        } else {
+            shownMonth--;
+        }
         loadEvents();
     });
     document.getElementById('dashboardCampusNext').addEventListener('click', () => {
-        shownDate.setMonth(shownDate.getMonth() + 1);
+        if (shownMonth === 11) {
+            shownMonth = 0;
+            shownYear++;
+        } else {
+            shownMonth++;
+        }
         loadEvents();
     });
     window.addEventListener('campus:facility-selected', event => {
