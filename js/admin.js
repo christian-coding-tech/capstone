@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
 
     // ── State ──
-    let activeTab = 'pending';
+    let activeTab = 'dashboard';
     let dateFrom  = '';
     let dateTo    = '';
     const currentDate = CampusTime.todayParts();
@@ -157,7 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ── Tab switching ──
-    const noFilterTabs = ['schedule', 'facility-schedules', 'events', 'teachers', 'students', 'student-proposals'];
+    const noFilterTabs = ['dashboard', 'schedule', 'facility-schedules', 'events', 'teachers', 'students', 'student-proposals'];
 
     tabBtns.forEach(btn => {
             btn.addEventListener('click', async () => {
@@ -199,6 +199,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ── Content Router ──
     function loadContent() {
         const routes = {
+            dashboard: loadDashboardStats,
             pending:  loadReservations,
             approved: loadReservations,
             rejected: loadReservations,
@@ -212,6 +213,274 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         (routes[activeTab] || loadReservations)();
     }
+
+    let loadingDashboardStats = false;
+    let lastDashboardStats = null;
+    async function loadDashboardStats(quiet = false) {
+        if (loadingDashboardStats) return;
+        loadingDashboardStats = true;
+        if (!quiet) tabContent.innerHTML = loadingHtml();
+        try {
+            const response = await fetch('auth/admin_dashboard_stats.php', { cache: 'no-store' });
+            const data = await response.json();
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || 'Could not load dashboard statistics.');
+            }
+            if (activeTab !== 'dashboard') return;
+
+            const serializedData = JSON.stringify(data);
+            if (!quiet || serializedData !== lastDashboardStats) {
+                tabContent.innerHTML = renderDashboardStats(data);
+                animateDashboardNumbers();
+                lastDashboardStats = serializedData;
+            }
+        } catch (error) {
+            console.error('Unable to load admin dashboard statistics:', error);
+            if (!quiet && activeTab === 'dashboard') {
+                tabContent.innerHTML = `<div class="admin-dashboard-error" role="alert">${escapeHtml(error.message || 'Could not load dashboard statistics.')}</div>`;
+            }
+        } finally {
+            loadingDashboardStats = false;
+        }
+    }
+
+    function renderDashboardStats(data) {
+        if (!data.totals || !data.users_by_role || !data.users_by_status
+            || !data.reservations_by_status || !data.attendance_by_status || !data.proposals_by_status
+            || !Array.isArray(data.registrations_by_month) || !Array.isArray(data.reservations_by_month)) {
+            throw new Error('Dashboard statistics returned an invalid response.');
+        }
+
+        const formatNumber = value => new Intl.NumberFormat().format(Number(value));
+        const animatedNumber = (value, className = '') => {
+            const count = Number(value);
+            if (!Number.isSafeInteger(count) || count < 0) {
+                throw new Error('Dashboard statistics contained an invalid total.');
+            }
+            return `<strong class="admin-dashboard-animated-number ${className}" data-count-target="${count}">0</strong>`;
+        };
+        const roleLabels = { admin: 'Administrators', teacher: 'Teachers', student: 'Students' };
+        const roleColors = { admin: '#dc3545', teacher: '#315fbd', student: '#159570' };
+        const roles = Object.keys(roleLabels).map(role => ({
+            label: roleLabels[role],
+            color: roleColors[role],
+            count: Number(data.users_by_role[role] || 0),
+        }));
+        const userTotal = Number(data.totals.users);
+        if (!Number.isFinite(userTotal) || roles.some(item => !Number.isFinite(item.count) || item.count < 0)) {
+            throw new Error('Dashboard statistics contained invalid user counts.');
+        }
+
+        let currentDegree = 0;
+        const pieSegments = roles.map(item => {
+            const start = currentDegree;
+            currentDegree += userTotal > 0 ? item.count / userTotal * 360 : 0;
+            return `${item.color} ${start}deg ${currentDegree}deg`;
+        });
+        const pieBackground = userTotal > 0 ? `conic-gradient(${pieSegments.join(', ')})` : '#e7eaf0';
+        const roleLegend = roles.map(item => `
+            <li>
+                <span class="admin-dashboard-legend-swatch" style="background-color:${item.color}" aria-hidden="true"></span>
+                <span>${item.label}</span>
+                ${animatedNumber(item.count)}
+            </li>`).join('');
+
+        const userStatuses = [
+            ['active', 'Active', 'active'],
+            ['inactive', 'Inactive', 'inactive'],
+            ['deactivated', 'Deactivated', 'deactivated'],
+        ].map(([key, label, className]) => `
+            <span class="admin-dashboard-status admin-dashboard-status-${className}">
+                ${label}${animatedNumber(data.users_by_status[key] || 0)}
+            </span>`).join('');
+        const reservationStatuses = [
+            ['pending', 'Pending'],
+            ['approved', 'Approved'],
+            ['rejected', 'Rejected'],
+        ].map(([key, label]) => `
+            <span class="admin-dashboard-status admin-dashboard-status-${key}">
+                ${label}${animatedNumber(data.reservations_by_status[key] || 0)}
+            </span>`).join('');
+        const attendanceStatuses = [
+            ['registered', 'Registered'],
+            ['attended', 'Attended'],
+            ['absent', 'Absent'],
+            ['unavailable', 'Unable to attend'],
+        ].map(([key, label]) => `
+            <span class="admin-dashboard-status admin-dashboard-status-${key}">
+                ${label}${animatedNumber(data.attendance_by_status[key] || 0)}
+            </span>`).join('');
+        const proposalStatuses = [
+            ['pending_review', 'Awaiting teacher'],
+            ['submitted_admin', 'Awaiting admin'],
+            ['escalated', 'Escalated'],
+            ['approved', 'Approved'],
+            ['rejected', 'Rejected'],
+        ].map(([key, label]) => `
+            <span class="admin-dashboard-status admin-dashboard-status-${key}">
+                ${label}${animatedNumber(data.proposals_by_status[key] || 0)}
+            </span>`).join('');
+
+        const cards = [
+            ['Total users', data.totals.users, 'fa-users'],
+            ['Active accounts', data.totals.active_users, 'fa-user-check'],
+            ['New users this month', data.totals.new_users_this_month, 'fa-user-plus'],
+            ['Sign-ins (30 days)', data.totals.logins_last_30_days, 'fa-right-to-bracket'],
+            ['Reservations', data.totals.reservations, 'fa-calendar-check'],
+            ['Upcoming events', data.totals.upcoming_events, 'fa-calendar-days'],
+            ['Attendance records', data.totals.attendance_records, 'fa-clipboard-check'],
+            ['Student proposals', data.totals.student_proposals, 'fa-file-signature'],
+            ['Feedback messages', data.totals.feedback, 'fa-comments'],
+        ].map(([label, count, icon]) => `
+            <article class="admin-dashboard-stat-card">
+                <span class="admin-dashboard-stat-icon"><i class="fa-solid ${icon}" aria-hidden="true"></i></span>
+                <span class="admin-dashboard-stat-label">${label}</span>
+                ${animatedNumber(count, 'admin-dashboard-stat-value')}
+            </article>`).join('');
+
+        return `
+            <section class="admin-dashboard-overview" aria-labelledby="adminOverviewTitle">
+                <header class="admin-dashboard-overview-heading">
+                    <div>
+                        <p class="admin-dashboard-eyebrow">Campus overview</p>
+                        <h2 id="adminOverviewTitle">System statistics</h2>
+                    </div>
+                    <span>All-time totals · account and reservation trends for the last 12 months</span>
+                </header>
+                <div class="admin-dashboard-stat-grid">${cards}</div>
+                <div class="admin-dashboard-chart-grid">
+                    ${renderMonthlyDashboardChart(data.registrations_by_month, 'New user registrations', 'Accounts created each month', 'adminRegistrationChartTitle', 'new users')}
+                    ${renderMonthlyDashboardChart(data.reservations_by_month, 'Reservation activity', 'Reservations created each month', 'adminReservationChartTitle', 'reservations')}
+                    <section class="admin-dashboard-chart-card" aria-labelledby="adminRoleChartTitle">
+                        <div class="admin-dashboard-chart-heading">
+                            <div>
+                                <h3 id="adminRoleChartTitle">Users by account type</h3>
+                                <p>Distribution of all registered accounts</p>
+                            </div>
+                            <i class="fa-solid fa-chart-pie" aria-hidden="true"></i>
+                        </div>
+                        <div class="admin-dashboard-role-chart">
+                            <div class="admin-dashboard-pie" role="img" aria-label="Pie chart showing user counts by account type" style="background:${pieBackground}">
+                                <div class="admin-dashboard-pie-center">
+                                    ${animatedNumber(userTotal)}
+                                    <span>Total users</span>
+                                </div>
+                            </div>
+                            <ul class="admin-dashboard-role-legend">${roleLegend}</ul>
+                        </div>
+                    </section>
+                </div>
+                <div class="admin-dashboard-breakdown-grid">
+                    <section class="admin-dashboard-breakdown" aria-labelledby="adminAccountStatusTitle">
+                        <h3 id="adminAccountStatusTitle">Account status</h3>
+                        <div class="admin-dashboard-status-list">${userStatuses}</div>
+                    </section>
+                    <section class="admin-dashboard-breakdown" aria-labelledby="adminReservationStatusTitle">
+                        <h3 id="adminReservationStatusTitle">Reservation status</h3>
+                        <div class="admin-dashboard-status-list">${reservationStatuses}</div>
+                    </section>
+                    <section class="admin-dashboard-breakdown" aria-labelledby="adminAttendanceStatusTitle">
+                        <h3 id="adminAttendanceStatusTitle">Event attendance</h3>
+                        <div class="admin-dashboard-status-list">${attendanceStatuses}</div>
+                    </section>
+                    <section class="admin-dashboard-breakdown" aria-labelledby="adminProposalStatusTitle">
+                        <h3 id="adminProposalStatusTitle">Student proposal status</h3>
+                        <div class="admin-dashboard-status-list">${proposalStatuses}</div>
+                    </section>
+                </div>
+            </section>`;
+    }
+
+    function renderMonthlyDashboardChart(monthData, title, subtitle, headingId, countLabel) {
+        const formatNumber = value => new Intl.NumberFormat().format(Number(value));
+        const months = monthData.map(item => {
+            const count = Number(item.count);
+            if (!Number.isSafeInteger(count) || count < 0) {
+                throw new Error('Dashboard statistics contained invalid monthly counts.');
+            }
+            return { label: String(item.label), count };
+        });
+        const chartWidth = 760;
+        const chartHeight = 270;
+        const chartLeft = 44;
+        const chartTop = 18;
+        const chartBottom = 216;
+        const chartPlotHeight = chartBottom - chartTop;
+        const chartPlotWidth = chartWidth - chartLeft - 14;
+        const maxCount = Math.max(1, ...months.map(item => item.count));
+        const slotWidth = chartPlotWidth / Math.max(months.length, 1);
+        const barWidth = Math.min(30, slotWidth * 0.62);
+        const grid = [0, 1, 2, 3].map(step => {
+            const ratio = step / 3;
+            const y = chartTop + chartPlotHeight * ratio;
+            const value = Math.ceil(maxCount * (1 - ratio));
+            return `<line x1="${chartLeft}" y1="${y}" x2="${chartWidth - 14}" y2="${y}" />
+                <text x="${chartLeft - 8}" y="${y + 4}" text-anchor="end">${value}</text>`;
+        }).join('');
+        const bars = months.map((item, index) => {
+            const height = item.count > 0 ? item.count / maxCount * chartPlotHeight : 0;
+            const x = chartLeft + index * slotWidth + (slotWidth - barWidth) / 2;
+            const y = chartBottom - height;
+            const label = escapeHtml(item.label);
+            const quantityLabel = item.count === 1 ? countLabel.replace(/s$/, '') : countLabel;
+            return `<g>
+                <title>${label}: ${formatNumber(item.count)} ${escapeHtml(quantityLabel)}</title>
+                <rect class="admin-dashboard-bar" style="animation-delay:${index * 35}ms" x="${x}" y="${y}" width="${barWidth}" height="${height}" rx="5"></rect>
+                <text class="admin-dashboard-bar-value" x="${x + barWidth / 2}" y="${Math.max(chartTop + 10, y - 7)}" text-anchor="middle">${item.count}</text>
+                <text class="admin-dashboard-month-label" x="${x + barWidth / 2}" y="${chartBottom + 24}" text-anchor="middle">${label}</text>
+            </g>`;
+        }).join('');
+
+        return `
+            <section class="admin-dashboard-chart-card" aria-labelledby="${headingId}">
+                <div class="admin-dashboard-chart-heading">
+                    <div>
+                        <h3 id="${headingId}">${escapeHtml(title)}</h3>
+                        <p>${escapeHtml(subtitle)}</p>
+                    </div>
+                    <i class="fa-solid fa-chart-column" aria-hidden="true"></i>
+                </div>
+                <div class="admin-dashboard-chart-scroll">
+                    <svg class="admin-dashboard-registration-chart" viewBox="0 0 ${chartWidth} ${chartHeight}" role="img" aria-label="Bar chart showing ${escapeHtml(title.toLowerCase())} over the last 12 months">
+                        <g class="admin-dashboard-chart-grid">${grid}</g>
+                        ${bars}
+                    </svg>
+                </div>
+            </section>`;
+    }
+
+    function animateDashboardNumbers() {
+        const numbers = tabContent.querySelectorAll('[data-count-target]');
+        const formatter = new Intl.NumberFormat();
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        numbers.forEach(element => {
+            const target = Number(element.dataset.countTarget);
+            if (!Number.isSafeInteger(target) || target < 0) {
+                throw new Error('Dashboard statistics contained an invalid total.');
+            }
+            if (reduceMotion || target === 0) {
+                element.textContent = formatter.format(target);
+                return;
+            }
+
+            const startTime = performance.now();
+            const duration = 720;
+            const update = now => {
+                const progress = Math.min((now - startTime) / duration, 1);
+                const easedProgress = 1 - Math.pow(1 - progress, 3);
+                element.textContent = formatter.format(Math.round(target * easedProgress));
+                if (progress < 1) requestAnimationFrame(update);
+            };
+            requestAnimationFrame(update);
+        });
+    }
+
+    function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, char => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[char]));
+    }
+
     // ── Reservation cache for view modal ──
     let reservationCache = {};
     let loadingReservations = false;
@@ -1190,11 +1459,6 @@ document.addEventListener('DOMContentLoaded', () => {
     chatbotInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendChatMessage(); });
 
     // ── Init ──
-    // Mark the default active tab (pending) as seen on page load
-    const initFd = new FormData();
-    initFd.append('tab', 'pending');
-    fetch('auth/mark_admin_seen.php', { method: 'POST', body: initFd });
-
     loadBadges();
     if (window.location.hash === '#student-proposals') {
         document.getElementById('adminStudentProposalTab').click();
@@ -1204,6 +1468,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const refreshActiveView = () => {
         if (document.hidden) return;
         if (activeTab === 'schedule') loadSchedule(true);
+        else if (activeTab === 'dashboard') loadDashboardStats(true);
         else if (['pending', 'approved', 'rejected'].includes(activeTab)) loadReservations(true);
         else if (activeTab === 'student-proposals') loadStudentProposals(true);
         else if (activeTab === 'events') EventTools.renderEvents(tabContent);

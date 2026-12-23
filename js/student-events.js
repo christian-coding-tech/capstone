@@ -1,6 +1,11 @@
 document.addEventListener('DOMContentLoaded', () => {
     const content = document.getElementById('tabContent');
     const tabs = [...document.querySelectorAll('[data-history]')];
+    const viewButtons = [...document.querySelectorAll('[data-student-view]')];
+    const sidebarViews = [...document.querySelectorAll('.dashboard-sidebar-link[data-student-view]')];
+    const sections = [...document.querySelectorAll('[data-student-section]')];
+    const historyToggle = document.getElementById('studentHistoryToggle');
+    const historyMenu = document.getElementById('eventHistory');
     let events = [];
     let activeHistory = 'upcoming';
     let loadingEvents = false;
@@ -16,6 +21,33 @@ document.addEventListener('DOMContentLoaded', () => {
         return `${Number(hour) % 12 || 12}:${minute} ${Number(hour) >= 12 ? 'PM' : 'AM'}`;
     };
     const displayTimestamp = value => CampusTime.formatDateTime(value);
+
+    function setHistoryExpanded(expanded) {
+        historyMenu.hidden = !expanded;
+        historyToggle.setAttribute('aria-expanded', String(expanded));
+    }
+
+    function showView(view, updateLocation = false) {
+        sections.forEach(section => {
+            section.hidden = section.dataset.studentSection !== view;
+        });
+        setHistoryExpanded(view === 'history');
+        sidebarViews.forEach(button => {
+            if (button.dataset.studentView === view) button.setAttribute('aria-current', 'page');
+            else button.removeAttribute('aria-current');
+        });
+        if (updateLocation) {
+            const hashes = {
+                calendar: '#studentCampusCalendar',
+                proposals: '#studentProposals',
+                history: '#studentEventHistory'
+            };
+            const hash = hashes[view];
+            if (hash && location.hash !== hash) {
+                window.history.replaceState(null, '', `${location.pathname}${location.search}${hash}`);
+            }
+        }
+    }
 
     function render() {
         const visible = events.filter(event => activeHistory === 'upcoming'
@@ -120,8 +152,18 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    viewButtons.forEach(button => button.addEventListener('click', () => {
+        if (button === historyToggle && !historyMenu.hidden) {
+            setHistoryExpanded(false);
+            return;
+        }
+        showView(button.dataset.studentView, true);
+    }));
+
     tabs.forEach(tab => tab.addEventListener('click', () => {
+        showView('history', true);
         tabs.forEach(item => item.classList.toggle('active', item === tab));
+        tabs.forEach(item => item.setAttribute('aria-pressed', String(item === tab)));
         activeHistory = tab.dataset.history;
         render();
     }));
@@ -288,6 +330,9 @@ document.addEventListener('DOMContentLoaded', () => {
         chatInput.addEventListener('keydown', event => { if (event.key === 'Enter') sendMessage(); });
     }
 
+    const initialView = location.hash === '#studentProposals' ? 'proposals'
+        : location.hash === '#studentEventHistory' ? 'history' : 'calendar';
+    showView(initialView);
     loadEvents();
     document.addEventListener('campus:realtime-update', () => loadEvents(true));
     document.addEventListener('campus:realtime-connected', () => loadEvents(true));

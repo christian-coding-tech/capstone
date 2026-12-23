@@ -12,7 +12,7 @@ $admin_name = $_SESSION['user_name'];
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="https://kit.fontawesome.com/8e3a2f28fd.js" crossorigin="anonymous"></script>
-    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/admin.css?v=<?= filemtime(__DIR__ . '/css/admin.css') ?>">
     <link rel="stylesheet" href="css/dashboard-polish.css?v=<?= filemtime(__DIR__ . '/css/dashboard-polish.css') ?>">
     <link rel="stylesheet" href="css/system-ui.css?v=<?= filemtime(__DIR__ . '/css/system-ui.css') ?>">
     <link rel="stylesheet" href="css/campus-explorer.css?v=<?= filemtime(__DIR__ . '/css/campus-explorer.css') ?>">
@@ -65,7 +65,10 @@ $admin_name = $_SESSION['user_name'];
                 </div>
                 <div class="tabs-wrapper" id="adminDashboardNav">
                     <div class="tabs">
-                        <button class="tab-btn active" data-tab="pending">
+                        <button class="tab-btn active" data-tab="dashboard">
+                            <i class="fa-solid fa-chart-pie"></i><span class="dashboard-sidebar-item-label">Dashboard</span>
+                        </button>
+                        <button class="tab-btn" data-tab="pending">
                             <i class="fa-solid fa-clock"></i><span class="dashboard-sidebar-item-label">Pending</span>
                             <span class="badge" id="badge-pending"></span>
                         </button>
@@ -109,7 +112,7 @@ $admin_name = $_SESSION['user_name'];
                 </div>
             </aside>
             <section class="dashboard-workspace-content" aria-label="Selected dashboard section">
-                <div class="date-filter" id="dateFilterWrap">
+                <div class="date-filter" id="dateFilterWrap" style="display:none">
                     <label>From</label>
                     <input type="date" id="dateFrom">
                     <label>To</label>

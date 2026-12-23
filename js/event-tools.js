@@ -69,23 +69,56 @@
         let submitting = false;
         let pendingLateToken = '';
         let cameraStartPromise = null;
+        let cameraRunning = false;
+        const stopCamera = async () => {
+            if (!cameraRunning) return;
+            await scanner.stop();
+            cameraRunning = false;
+        };
         const close = async () => {
             if (stopped) return;
             stopped = true;
-            if (cameraStartPromise) {
-                try { await cameraStartPromise; } catch {}
-            }
-            try { await scanner.stop(); } catch {}
-            scanner.clear();
+            const pendingStart = cameraStartPromise;
             overlay.remove();
             document.body.style.overflow = '';
             document.body.classList.remove('scanner-open');
+            if (pendingStart) {
+                try { await pendingStart; } catch {}
+            }
+            try {
+                await stopCamera();
+            } catch (error) {
+                console.error('Unable to stop the event QR camera:', error);
+            }
+            scanner.clear();
         };
         overlay.querySelector('.scanner-close').addEventListener('click', close);
         overlay.addEventListener('click', event => { if (event.target === overlay) close(); });
         const handleDecoded = async (decoded, lateReason = '') => {
             if (stopped || submitting) return;
             submitting = true;
+            const status = overlay.querySelector('.scanner-message');
+            overlay.querySelector('#eventQrReader').hidden = true;
+            nextButton.hidden = true;
+            try {
+                if (cameraStartPromise) await cameraStartPromise;
+                if (stopped) {
+                    submitting = false;
+                    return;
+                }
+                await stopCamera();
+            } catch (error) {
+                status.textContent = 'The camera could not pause after reading the QR code. Close and reopen the scanner.';
+                status.classList.add('visible');
+                nextButton.hidden = false;
+                console.error('Unable to pause the event QR camera after a scan:', error);
+                submitting = false;
+                return;
+            }
+            if (stopped) {
+                submitting = false;
+                return;
+            }
             const form = new FormData();
             form.append('token', decoded.trim());
             form.append('event_id', eventId);
@@ -93,7 +126,7 @@
             try {
                 const response = await fetch('auth/scan_event_qr.php', { method: 'POST', body: form });
                 const data = await response.json();
-                const status = overlay.querySelector('.scanner-message');
+                if (stopped) return;
                 status.textContent = data.message || 'Attendance scan complete.';
                 status.classList.add('visible');
                 if (data.details) {
@@ -127,9 +160,6 @@
                         <dt>Check-in window</dt><dd>${escapeHtml(dateTime(details.valid_from))} – ${escapeHtml(dateTime(details.valid_until))}</dd></dl>`;
                 }
                 if (data.needs_late_reason) {
-                    try { await scanner.stop(); } catch {}
-                    overlay.querySelector('#eventQrReader').hidden = true;
-                    nextButton.hidden = true;
                     pendingLateToken = decoded.trim();
                     lateReasonDescription.firstChild.textContent = `${data.details?.full_name || 'This student'} arrived after the event start. Enter a reason for the late arrival.`;
                     lateReasonField.value = '';
@@ -138,22 +168,17 @@
                     return;
                 }
                 if (data.success) {
-                    try {
-                        await scanner.stop();
-                    } catch {
-                        status.textContent += ' Close the scanner manually if the camera stays on.';
-                    }
-                    overlay.querySelector('#eventQrReader').hidden = true;
                     nextButton.hidden = false;
                     await showRoster(eventId, host);
-                } else if (lateReason) {
+                } else {
                     nextButton.hidden = false;
                 }
             } catch {
+                if (stopped) return;
                 const status = overlay.querySelector('.scanner-message');
                 status.textContent = 'Could not record attendance. Try again.';
                 status.classList.add('visible');
-                if (lateReason) nextButton.hidden = false;
+                nextButton.hidden = false;
             } finally {
                 submitting = false;
             }
@@ -204,7 +229,10 @@
                 return { width: size, height: size };
             }
         };
-        const startCamera = camera => scanner.start(camera, cameraConfig, handleDecoded, () => {});
+        const startCamera = async camera => {
+            await scanner.start(camera, cameraConfig, handleDecoded, () => {});
+            cameraRunning = true;
+        };
         const startLiveCamera = async () => {
             try {
                 await startCamera({ facingMode: 'environment' });
@@ -251,13 +279,17 @@
             photoButton.hidden = false;
         };
         const tryStartingCamera = () => {
+            if (stopped || cameraStartPromise) return cameraStartPromise;
             overlay.querySelector('#eventQrReader').hidden = false;
             nextButton.hidden = true;
             retryButton.hidden = true;
             const status = overlay.querySelector('.scanner-message');
             status.textContent = 'Starting camera…';
             status.classList.add('visible');
-            cameraStartPromise = startLiveCamera().catch(showCameraError);
+            const startup = startLiveCamera().catch(showCameraError).finally(() => {
+                if (cameraStartPromise === startup) cameraStartPromise = null;
+            });
+            cameraStartPromise = startup;
             return cameraStartPromise;
         };
         nextButton.addEventListener('click', tryStartingCamera);

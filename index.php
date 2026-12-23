@@ -7,11 +7,13 @@
     <script src="https://kit.fontawesome.com/8e3a2f28fd.js" crossorigin="anonymous"></script>
     <link rel="stylesheet" href="css/login.css?v=<?= filemtime(__DIR__ . '/css/login.css') ?>">
     <link rel="stylesheet" href="css/system-ui.css?v=<?= filemtime(__DIR__ . '/css/system-ui.css') ?>">
+    <link rel="stylesheet" href="css/landing-layout.css?v=<?= filemtime(__DIR__ . '/css/landing-layout.css') ?>">
     <link rel="stylesheet" href="css/action-loading.css">
     <link rel="stylesheet" href="css/facility-schedules.css?v=<?= filemtime(__DIR__ . '/css/facility-schedules.css') ?>">
+    <script src="js/landing-mobile.js?v=<?= filemtime(__DIR__ . '/js/landing-mobile.js') ?>" defer></script>
     <title>ACLC Fatima Campus</title>
 </head>
-<body>
+<body class="landing-page">
     <div class="background-shape shape1"></div>
     <div class="background-shape shape2"></div>
 
@@ -24,10 +26,100 @@
                     <p class="login-subtitle">Explore campus, find events, and share feedback.</p>
                 </div>
             </div>
-            <button class="admin-link" id="loginToggle" type="button" aria-label="Log in to your account">
-                <i class="fa-solid fa-circle-user" aria-hidden="true"></i>
-                <span>Log in</span>
-            </button>
+            <div class="page-header-actions">
+                <details class="update-log-disclosure">
+                    <summary class="update-log-trigger" aria-label="Toggle update log">
+                        <i class="fa-solid fa-sparkles" aria-hidden="true"></i>
+                        <span class="update-log-trigger-label">Updates</span>
+                        <i class="fa-solid fa-chevron-down update-log-chevron" aria-hidden="true"></i>
+                    </summary>
+                    <div class="update-log-panel">
+                        <div class="update-log-heading">
+                            <div>
+                                <p class="login-kicker">Latest improvements</p>
+                                <h2 id="updateLogTitle">Update log</h2>
+                            </div>
+                            <span class="update-log-badge"><i class="fa-solid fa-sparkles"></i> Fresh for campus</span>
+                        </div>
+                        <ol class="update-log-list">
+                            <li class="update-log-item">
+                                <span class="update-log-icon"><i class="fa-brands fa-android" aria-hidden="true"></i></span>
+                                <div>
+                                    <h3>ACLC Navigation Android app</h3>
+                                    <p>Download the campus app from this page and install it on an Android device.</p>
+                                </div>
+                            </li>
+                            <li class="update-log-item">
+                                <span class="update-log-icon"><i class="fa-solid fa-key"></i></span>
+                                <div>
+                                    <h3>Secure account recovery</h3>
+                                    <p>Request a one-time password reset link by matching your campus user ID and registered email address.</p>
+                                </div>
+                            </li>
+                            <li class="update-log-item">
+                                <span class="update-log-icon"><i class="fa-solid fa-cube"></i></span>
+                                <div>
+                                    <h3>Separate 3D navigation shortcut</h3>
+                                    <p>Open the campus explorer from its own sidebar shortcut without changing your dashboard tabs.</p>
+                                </div>
+                            </li>
+                            <li class="update-log-item">
+                                <span class="update-log-icon"><i class="fa-solid fa-lock"></i></span>
+                                <div>
+                                    <h3>Account-only event posts</h3>
+                                    <p>Approved events have a private post link for signed-in campus accounts; visitors see the calendar listing without post links.</p>
+                                </div>
+                            </li>
+                            <li class="update-log-item">
+                                <span class="update-log-icon"><i class="fa-solid fa-angles-left"></i></span>
+                                <div>
+                                    <h3>Customizable dashboard space</h3>
+                                    <p>Minimize the dashboard menu to an icon-only side rail on both desktop and mobile.</p>
+                                </div>
+                            </li>
+                            <li class="update-log-item">
+                                <span class="update-log-icon"><i class="fa-solid fa-table-columns"></i></span>
+                                <div>
+                                    <h3>Cleaner dashboard navigation</h3>
+                                    <p>Student, teacher, and admin dashboards keep navigation in a vertical sidebar beside tab content on both desktop and mobile.</p>
+                                </div>
+                            </li>
+                            <li class="update-log-item">
+                                <span class="update-log-icon"><i class="fa-solid fa-right-to-bracket"></i></span>
+                                <div>
+                                    <h3>Clearer sign-in access</h3>
+                                    <p>The Log in button is clearly labeled and positioned in the header for easy access on desktop and mobile.</p>
+                                </div>
+                            </li>
+                            <li class="update-log-item">
+                                <span class="update-log-icon"><i class="fa-solid fa-mobile-screen-button"></i></span>
+                                <div>
+                                    <h3>Better on mobile</h3>
+                                    <p>The landing page and sign-in form adapt to smaller screens without sideways scrolling.</p>
+                                </div>
+                            </li>
+                            <li class="update-log-item">
+                                <span class="update-log-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+                                <div>
+                                    <h3>Smoother experience</h3>
+                                    <p>Subtle motion and clearer touch-friendly controls make the portal easier to explore.</p>
+                                </div>
+                            </li>
+                            <li class="update-log-item">
+                                <span class="update-log-icon"><i class="fa-solid fa-compass"></i></span>
+                                <div>
+                                    <h3>Campus tools up front</h3>
+                                    <p>Jump into navigation, campus highlights, and feedback right from the home page.</p>
+                                </div>
+                            </li>
+                        </ol>
+                    </div>
+                </details>
+                <button class="admin-link" id="loginToggle" type="button" aria-label="Log in to your account">
+                    <i class="fa-solid fa-circle-user" aria-hidden="true"></i>
+                    <span>Log in</span>
+                </button>
+            </div>
         </header>
 
         <main class="login-card">
@@ -101,103 +193,24 @@
         </section>
 
         <section class="landing-events" aria-labelledby="campusEventsTitle">
-            <div class="landing-events-heading">
+            <details class="landing-mobile-disclosure landing-events-disclosure">
+                <summary class="landing-events-heading">
                 <div>
                     <p class="login-kicker">Campus calendar</p>
                     <h2 id="campusEventsTitle">Upcoming campus events</h2>
                 </div>
                 <i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
-            </div>
-            <div class="public-calendar-toolbar">
-                <button type="button" id="publicCalPrev" aria-label="Previous month"><i class="fa-solid fa-chevron-left"></i></button>
-                <strong id="publicCalMonth"></strong>
-                <button type="button" id="publicCalNext" aria-label="Next month"><i class="fa-solid fa-chevron-right"></i></button>
-            </div>
-            <div class="public-calendar" id="publicCalendar" aria-label="Campus events calendar"></div>
-            <div class="public-calendar-events" id="publicCalendarEvents" aria-live="polite"><p>Select a date to see its events.</p></div>
+                </summary>
+                <div class="public-calendar-toolbar">
+                    <button type="button" id="publicCalPrev" aria-label="Previous month"><i class="fa-solid fa-chevron-left"></i></button>
+                    <strong id="publicCalMonth"></strong>
+                    <button type="button" id="publicCalNext" aria-label="Next month"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+                <div class="public-calendar" id="publicCalendar" aria-label="Campus events calendar"></div>
+                <div class="public-calendar-events" id="publicCalendarEvents" aria-live="polite"><p>Select a date to see its events.</p></div>
+            </details>
         </section>
 
-        <section class="update-log" aria-labelledby="updateLogTitle">
-            <div class="update-log-heading">
-                <div>
-                    <p class="login-kicker">Latest improvements</p>
-                    <h2 id="updateLogTitle">Update log</h2>
-                </div>
-                <span class="update-log-badge"><i class="fa-solid fa-sparkles"></i> Fresh for campus</span>
-            </div>
-            <ol class="update-log-list">
-                <li class="update-log-item">
-                    <span class="update-log-icon"><i class="fa-brands fa-android" aria-hidden="true"></i></span>
-                    <div>
-                        <h3>ACLC Navigation Android app</h3>
-                        <p>Download the campus app from this page and install it on an Android device.</p>
-                    </div>
-                </li>
-                <li class="update-log-item">
-                    <span class="update-log-icon"><i class="fa-solid fa-key"></i></span>
-                    <div>
-                        <h3>Secure account recovery</h3>
-                        <p>Request a one-time password reset link by matching your campus user ID and registered email address.</p>
-                    </div>
-                </li>
-                <li class="update-log-item">
-                    <span class="update-log-icon"><i class="fa-solid fa-cube"></i></span>
-                    <div>
-                        <h3>Separate 3D navigation shortcut</h3>
-                        <p>Open the campus explorer from its own sidebar shortcut without changing your dashboard tabs.</p>
-                    </div>
-                </li>
-                <li class="update-log-item">
-                    <span class="update-log-icon"><i class="fa-solid fa-lock"></i></span>
-                    <div>
-                        <h3>Account-only event posts</h3>
-                        <p>Approved events have a private post link for signed-in campus accounts; visitors see the calendar listing without post links.</p>
-                    </div>
-                </li>
-                <li class="update-log-item">
-                    <span class="update-log-icon"><i class="fa-solid fa-angles-left"></i></span>
-                    <div>
-                        <h3>Customizable dashboard space</h3>
-                        <p>Minimize the dashboard menu to an icon-only side rail on both desktop and mobile.</p>
-                    </div>
-                </li>
-                <li class="update-log-item">
-                    <span class="update-log-icon"><i class="fa-solid fa-table-columns"></i></span>
-                    <div>
-                        <h3>Cleaner dashboard navigation</h3>
-                        <p>Student, teacher, and admin dashboards keep navigation in a vertical sidebar beside tab content on both desktop and mobile.</p>
-                    </div>
-                </li>
-                <li class="update-log-item">
-                    <span class="update-log-icon"><i class="fa-solid fa-right-to-bracket"></i></span>
-                    <div>
-                        <h3>Clearer sign-in access</h3>
-                        <p>The Log in button is clearly labeled and positioned in the header for easy access on desktop and mobile.</p>
-                    </div>
-                </li>
-                <li class="update-log-item">
-                    <span class="update-log-icon"><i class="fa-solid fa-mobile-screen-button"></i></span>
-                    <div>
-                        <h3>Better on mobile</h3>
-                        <p>The landing page and sign-in form adapt to smaller screens without sideways scrolling.</p>
-                    </div>
-                </li>
-                <li class="update-log-item">
-                    <span class="update-log-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
-                    <div>
-                        <h3>Smoother experience</h3>
-                        <p>Subtle motion and clearer touch-friendly controls make the portal easier to explore.</p>
-                    </div>
-                </li>
-                <li class="update-log-item">
-                    <span class="update-log-icon"><i class="fa-solid fa-compass"></i></span>
-                    <div>
-                        <h3>Campus tools up front</h3>
-                        <p>Jump into navigation, campus highlights, and feedback right from the home page.</p>
-                    </div>
-                </li>
-            </ol>
-        </section>
     </div>
 
     <!-- 3D campus preview and assistant -->
@@ -309,7 +322,7 @@
                     <label for="userPassword">Password</label>
                     <div class="password-wrap">
                         <input type="password" id="userPassword" name="password" placeholder="Enter your password" required>
-                        <button type="button" class="toggle-pw" id="togglePw"><i class="fa-solid fa-eye"></i></button>
+                        <button type="button" class="toggle-pw" id="togglePw" aria-label="Show password" aria-pressed="false"><i class="fa-solid fa-eye" aria-hidden="true"></i></button>
                     </div>
                 </div>
                 <button type="submit" class="submit-btn" id="loginSubmit">

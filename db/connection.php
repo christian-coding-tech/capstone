@@ -4,11 +4,25 @@ require_once dirname(__DIR__) . '/auth/app_config.php';
 
 $requestHost = strtolower(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? ''));
 $isLocalRequest = in_array($requestHost, ['localhost', '127.0.0.1', '::1'], true);
-$host = campusAppSetting('DB_HOST', $isLocalRequest ? '127.0.0.1' : '');
-$dbname = campusAppSetting('DB_NAME', $isLocalRequest ? 'aclc_campus' : '');
-$username = campusAppSetting('DB_USER', $isLocalRequest ? 'root' : '');
-$password = campusAppSetting('DB_PASSWORD', $isLocalRequest ? '' : '');
-$port = filter_var(campusAppSetting('DB_PORT', '3306'), FILTER_VALIDATE_INT);
+$localSetting = static function (string $name, string $fallback): string {
+    $value = getenv($name);
+    return $value === false || $value === '' ? $fallback : $value;
+};
+
+if ($isLocalRequest) {
+    $host = $localSetting('DB_HOST', '127.0.0.1');
+    $dbname = $localSetting('DB_NAME', 'aclc_campus');
+    $username = $localSetting('DB_USER', 'root');
+    $password = $localSetting('DB_PASSWORD', '');
+    $portValue = $localSetting('DB_PORT', '3306');
+} else {
+    $host = campusAppSetting('DB_HOST');
+    $dbname = campusAppSetting('DB_NAME');
+    $username = campusAppSetting('DB_USER');
+    $password = campusAppSetting('DB_PASSWORD');
+    $portValue = campusAppSetting('DB_PORT', '3306');
+}
+$port = filter_var($portValue, FILTER_VALIDATE_INT);
 
 if ($host === '' || $dbname === '' || $username === ''
     || (!$isLocalRequest && $password === '') || $port === false || $port < 1 || $port > 65535) {

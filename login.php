@@ -117,7 +117,7 @@
                     <label for="userPassword">Password</label>
                     <div class="password-wrap">
                         <input type="password" id="userPassword" name="password" placeholder="Enter your password" required>
-                        <button type="button" class="toggle-pw" id="togglePw"><i class="fa-solid fa-eye"></i></button>
+                        <button type="button" class="toggle-pw" id="togglePw" aria-label="Show password" aria-pressed="false"><i class="fa-solid fa-eye" aria-hidden="true"></i></button>
                     </div>
                 </div>
                 <button type="submit" class="submit-btn" id="loginSubmit">

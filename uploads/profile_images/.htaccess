@@ -1,0 +1,11 @@
+Options -Indexes
+
+<FilesMatch "^(?![a-f0-9]{32}\.(?:jpg|png|webp)$)">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+<FilesMatch "^[a-f0-9]{32}\.(?:jpg|png|webp)$">
+    Order Allow,Deny
+    Allow from all
+</FilesMatch>

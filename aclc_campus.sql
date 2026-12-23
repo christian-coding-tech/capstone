@@ -20,7 +20,7 @@ SET time_zone = "+08:00";
 --
 -- Database: `aclc_campus`
 --
--- Seed data retains user accounts and campus venues; activity tables start empty.
+-- Seed data includes sample accounts, campus activity, and venues.
 -- One demonstration facility schedule is included for the public room information panel.
 
 -- --------------------------------------------------------
@@ -157,6 +157,7 @@ CREATE TABLE `users` (
   `section` varchar(100) DEFAULT NULL,
   `adviser` varchar(100) DEFAULT NULL,
   `id_photo` varchar(255) DEFAULT NULL,
+  `profile_image` varchar(255) DEFAULT NULL,
   `department` varchar(100) DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `status` enum('inactive','active','deactivated') DEFAULT 'active',
@@ -201,7 +202,136 @@ INSERT INTO `users` (`id`, `user_id`, `password`, `full_name`, `role`, `email`, 
 (1, 'ADMIN001', 'password', 'System Admin', 'admin', 'admin@aclc.edu', NULL, 'Administration', '2026-05-26 08:02:27', 'active', NULL, NULL),
 (2, 'TCH001', 'password', 'Juan dela Cruz', 'teacher', 'teacher@aclc.edu', NULL, 'Information Technology', '2026-05-26 08:02:27', 'active', NULL, NULL),
 (3, 'STU001', 'password', 'Maria Santos', 'student', 'student@aclc.edu', 'BSIT', 'Information Technology', '2026-05-26 08:02:27', 'active', NULL, NULL),
-(4, 'STAFF001', '$2y$10$Fyc6bT3gNjbpd0qJ/E626OHb3btZgZVtkPpJ6Pi1ouuupDIlZeEjS', 'Mei', 'teacher', NULL, NULL, 'Administration', '2026-05-26 15:59:30', 'active', NULL, NULL);
+(4, 'STAFF001', '$2y$10$Fyc6bT3gNjbpd0qJ/E626OHb3btZgZVtkPpJ6Pi1ouuupDIlZeEjS', 'Mei', 'teacher', NULL, NULL, 'Administration', '2026-05-26 15:59:30', 'active', NULL, NULL),
+(5, 'TCH002', 'password', 'Ana Reyes', 'teacher', NULL, NULL, 'Information Technology', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(6, 'TCH003', 'password', 'Miguel Santos', 'teacher', NULL, NULL, 'Business Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(7, 'TCH004', 'password', 'Liza Garcia', 'teacher', NULL, NULL, 'Hospitality Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(8, 'TCH005', 'password', 'Carlo Mendoza', 'teacher', NULL, NULL, 'Tourism Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(9, 'TCH006', 'password', 'Rosa Bautista', 'teacher', NULL, NULL, 'Office Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(10, 'TCH007', 'password', 'Paolo Villanueva', 'teacher', NULL, NULL, 'Teacher Education', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(11, 'TCH008', 'password', 'Grace Aquino', 'teacher', NULL, NULL, 'Criminology', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(12, 'TCH009', 'password', 'Daniel Cruz', 'teacher', NULL, NULL, 'Accounting', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(13, 'TCH010', 'password', 'Teresa Flores', 'teacher', NULL, NULL, 'Marketing Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(14, 'TCH011', 'password', 'Ramon Castillo', 'teacher', NULL, NULL, 'Human Resource Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(15, 'TCH012', 'password', 'Beatriz Torres', 'teacher', NULL, NULL, 'Computer Science', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(16, 'TCH013', 'password', 'Andres Rivera', 'teacher', NULL, NULL, 'Software Development', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(17, 'TCH014', 'password', 'Cecilia Lopez', 'teacher', NULL, NULL, 'Cybersecurity', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(18, 'TCH015', 'password', 'Jose Ramirez', 'teacher', NULL, NULL, 'Network Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(19, 'TCH016', 'password', 'Mariel Fernandez', 'teacher', NULL, NULL, 'Data Science', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(20, 'TCH017', 'password', 'Elena Diaz', 'teacher', NULL, NULL, 'Multimedia Arts', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(21, 'TCH018', 'password', 'Victor Herrera', 'teacher', NULL, NULL, 'Graphic Design', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(22, 'TCH019', 'password', 'Nina Gonzales', 'teacher', NULL, NULL, 'Entrepreneurship', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(23, 'TCH020', 'password', 'Eduardo Morales', 'teacher', NULL, NULL, 'Finance', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(24, 'TCH021', 'password', 'Isabel Perez', 'teacher', NULL, NULL, 'Economics', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(25, 'TCH022', 'password', 'Noel Santiago', 'teacher', NULL, NULL, 'Communication Studies', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(26, 'TCH023', 'password', 'Patricia Ramos', 'teacher', NULL, NULL, 'English Language Studies', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(27, 'TCH024', 'password', 'Roberto Aguilar', 'teacher', NULL, NULL, 'Mathematics', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(28, 'TCH025', 'password', 'Michelle Navarro', 'teacher', NULL, NULL, 'Natural Sciences', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(29, 'TCH026', 'password', 'Francisco Ortega', 'teacher', NULL, NULL, 'Social Sciences', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(30, 'TCH027', 'password', 'Katrina Salazar', 'teacher', NULL, NULL, 'Nursing', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(31, 'TCH028', 'password', 'Benjamin Valdez', 'teacher', NULL, NULL, 'Psychology', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(32, 'TCH029', 'password', 'Joanna Medina', 'teacher', NULL, NULL, 'Engineering', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(33, 'TCH030', 'password', 'Adrian Mercado', 'teacher', NULL, NULL, 'Library and Information Science', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(34, 'STU002', 'password', 'Alyssa Fernandez', 'student', NULL, 'BSIT', 'Information Technology', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(35, 'STU003', 'password', 'Carlo Dizon', 'student', NULL, 'BSIT', 'Information Technology', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(36, 'STU004', 'password', 'Bea Villareal', 'student', NULL, 'BSIT', 'Information Technology', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(37, 'STU005', 'password', 'Miguel Flores', 'student', NULL, 'BSIT', 'Information Technology', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(38, 'STU006', 'password', 'Trisha Ramos', 'student', NULL, 'BSIT', 'Information Technology', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(39, 'STU007', 'password', 'Paolo Enriquez', 'student', NULL, 'BSIT', 'Information Technology', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(40, 'STU008', 'password', 'Hannah Garcia', 'student', NULL, 'BSIT', 'Information Technology', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(41, 'STU009', 'password', 'Vince Bautista', 'student', NULL, 'BSIT', 'Information Technology', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(42, 'STU010', 'password', 'Maureen Castillo', 'student', NULL, 'BSIT', 'Information Technology', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(43, 'STU011', 'password', 'Jerome Mendoza', 'student', NULL, 'BSIT', 'Information Technology', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(44, 'STU012', 'password', 'Ella Santiago', 'student', NULL, 'BSIT', 'Information Technology', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(45, 'STU013', 'password', 'Christian Aguilar', 'student', NULL, 'BSIT', 'Information Technology', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(46, 'STU014', 'password', 'Samantha Rivera', 'student', NULL, 'BSIT', 'Information Technology', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(47, 'STU015', 'password', 'Kevin Torres', 'student', NULL, 'BSIT', 'Information Technology', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(48, 'STU016', 'password', 'Nicole Herrera', 'student', NULL, 'BSIT', 'Information Technology', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(49, 'STU017', 'password', 'Adrian Lopez', 'student', NULL, 'BSIT', 'Information Technology', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(50, 'STU018', 'password', 'Camille Soriano', 'student', NULL, 'BSIT', 'Information Technology', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(51, 'STU019', 'password', 'Nathan Cruz', 'student', NULL, 'BSIT', 'Information Technology', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(52, 'STU020', 'password', 'Faith Navarro', 'student', NULL, 'BSIT', 'Information Technology', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(53, 'STU021', 'password', 'Patrick Reyes', 'student', NULL, 'BSIT', 'Information Technology', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(54, 'STU022', 'password', 'Bianca Morales', 'student', NULL, 'BSBA', 'Business Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(55, 'STU023', 'password', 'Joshua Medina', 'student', NULL, 'BSBA', 'Business Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(56, 'STU024', 'password', 'Francesca Gomez', 'student', NULL, 'BSBA', 'Business Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(57, 'STU025', 'password', 'Angelo Salazar', 'student', NULL, 'BSBA', 'Business Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(58, 'STU026', 'password', 'Denise Mercado', 'student', NULL, 'BSBA', 'Business Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(59, 'STU027', 'password', 'Rafael Castillo', 'student', NULL, 'BSBA', 'Business Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(60, 'STU028', 'password', 'Alyana Valdez', 'student', NULL, 'BSBA', 'Business Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(61, 'STU029', 'password', 'Marco Villanueva', 'student', NULL, 'BSBA', 'Business Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(62, 'STU030', 'password', 'Kristine Bautista', 'student', NULL, 'BSBA', 'Business Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(63, 'STU031', 'password', 'Sean Aquino', 'student', NULL, 'BSBA', 'Business Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(64, 'STU032', 'password', 'Jessica Ferrer', 'student', NULL, 'BSBA', 'Business Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(65, 'STU033', 'password', 'Luis Cabrera', 'student', NULL, 'BSBA', 'Business Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(66, 'STU034', 'password', 'Rhea Dominguez', 'student', NULL, 'BSBA', 'Business Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(67, 'STU035', 'password', 'Gabriel Santos', 'student', NULL, 'BSBA', 'Business Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(68, 'STU036', 'password', 'Mikaela Ramos', 'student', NULL, 'BSBA', 'Business Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(69, 'STU037', 'password', 'Enzo Lim', 'student', NULL, 'BSBA', 'Business Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(70, 'STU038', 'password', 'Charlene Padilla', 'student', NULL, 'BSBA', 'Business Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(71, 'STU039', 'password', 'Tristan Flores', 'student', NULL, 'BSBA', 'Business Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(72, 'STU040', 'password', 'Angela Pineda', 'student', NULL, 'BSBA', 'Business Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(73, 'STU041', 'password', 'Paolo Garcia', 'student', NULL, 'BSBA', 'Business Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(74, 'STU042', 'password', 'Erika Mendoza', 'student', NULL, 'BSHM', 'Hospitality Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(75, 'STU043', 'password', 'John Carlo Reyes', 'student', NULL, 'BSHM', 'Hospitality Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(76, 'STU044', 'password', 'Jasmine Castillo', 'student', NULL, 'BSHM', 'Hospitality Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(77, 'STU045', 'password', 'Kyle Bernardo', 'student', NULL, 'BSHM', 'Hospitality Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(78, 'STU046', 'password', 'Patricia Dela Pena', 'student', NULL, 'BSHM', 'Hospitality Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(79, 'STU047', 'password', 'Samuel Gonzales', 'student', NULL, 'BSHM', 'Hospitality Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(80, 'STU048', 'password', 'Olivia Tan', 'student', NULL, 'BSHM', 'Hospitality Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(81, 'STU049', 'password', 'Vincent Manalo', 'student', NULL, 'BSHM', 'Hospitality Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(82, 'STU050', 'password', 'Celine Dizon', 'student', NULL, 'BSHM', 'Hospitality Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(83, 'STU051', 'password', 'Mark Anthony Villanueva', 'student', NULL, 'BSHM', 'Hospitality Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(84, 'STU052', 'password', 'Alessandra Cruz', 'student', NULL, 'BSHM', 'Hospitality Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(85, 'STU053', 'password', 'Noah Enriquez', 'student', NULL, 'BSHM', 'Hospitality Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(86, 'STU054', 'password', 'Clarisse Ortega', 'student', NULL, 'BSHM', 'Hospitality Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(87, 'STU055', 'password', 'Emmanuel Salcedo', 'student', NULL, 'BSHM', 'Hospitality Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(88, 'STU056', 'password', 'Joyce Valencia', 'student', NULL, 'BSHM', 'Hospitality Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(89, 'STU057', 'password', 'Alexander Ramos', 'student', NULL, 'BSHM', 'Hospitality Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(90, 'STU058', 'password', 'Shaina Cabrera', 'student', NULL, 'BSHM', 'Hospitality Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(91, 'STU059', 'password', 'Franco Rivera', 'student', NULL, 'BSHM', 'Hospitality Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(92, 'STU060', 'password', 'Leah Villareal', 'student', NULL, 'BSHM', 'Hospitality Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(93, 'STU061', 'password', 'Dominic Perez', 'student', NULL, 'BSHM', 'Hospitality Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(94, 'STU062', 'password', 'Rica Fernandez', 'student', NULL, 'BSTM', 'Tourism Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(95, 'STU063', 'password', 'Gabriel Manalo', 'student', NULL, 'BSTM', 'Tourism Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(96, 'STU064', 'password', 'Andrea Cordero', 'student', NULL, 'BSTM', 'Tourism Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(97, 'STU065', 'password', 'Miguel Dela Cruz', 'student', NULL, 'BSTM', 'Tourism Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(98, 'STU066', 'password', 'Hazel Aquino', 'student', NULL, 'BSTM', 'Tourism Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(99, 'STU067', 'password', 'Patrick Mendoza', 'student', NULL, 'BSTM', 'Tourism Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(100, 'STU068', 'password', 'Dana Gutierrez', 'student', NULL, 'BSTM', 'Tourism Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(101, 'STU069', 'password', 'Christopher Lim', 'student', NULL, 'BSTM', 'Tourism Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(102, 'STU070', 'password', 'Angelica Torres', 'student', NULL, 'BSTM', 'Tourism Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(103, 'STU071', 'password', 'Benjamin Ortega', 'student', NULL, 'BSTM', 'Tourism Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(104, 'STU072', 'password', 'Denise Flores', 'student', NULL, 'BSTM', 'Tourism Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(105, 'STU073', 'password', 'Luis Santiago', 'student', NULL, 'BSTM', 'Tourism Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(106, 'STU074', 'password', 'Mary Grace Pangan', 'student', NULL, 'BSTM', 'Tourism Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(107, 'STU075', 'password', 'Angelo Rivera', 'student', NULL, 'BSTM', 'Tourism Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(108, 'STU076', 'password', 'Sofia Villareal', 'student', NULL, 'BSTM', 'Tourism Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(109, 'STU077', 'password', 'Rafael Bautista', 'student', NULL, 'BSTM', 'Tourism Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(110, 'STU078', 'password', 'Carla Dominguez', 'student', NULL, 'BSTM', 'Tourism Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(111, 'STU079', 'password', 'Jason Mercado', 'student', NULL, 'BSTM', 'Tourism Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(112, 'STU080', 'password', 'Trina Salazar', 'student', NULL, 'BSTM', 'Tourism Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(113, 'STU081', 'password', 'Jerome Valdez', 'student', NULL, 'BSTM', 'Tourism Management', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(114, 'STU082', 'password', 'Aira Castillo', 'student', NULL, 'BSOA', 'Office Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(115, 'STU083', 'password', 'Nathaniel Garcia', 'student', NULL, 'BSOA', 'Office Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(116, 'STU084', 'password', 'Cheska Lopez', 'student', NULL, 'BSOA', 'Office Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(117, 'STU085', 'password', 'Daniel Villanueva', 'student', NULL, 'BSOA', 'Office Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(118, 'STU086', 'password', 'Kristine Perez', 'student', NULL, 'BSOA', 'Office Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(119, 'STU087', 'password', 'Paolo Ramos', 'student', NULL, 'BSOA', 'Office Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(120, 'STU088', 'password', 'Bea Santos', 'student', NULL, 'BSOA', 'Office Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(121, 'STU089', 'password', 'Miguel Aquino', 'student', NULL, 'BSOA', 'Office Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(122, 'STU090', 'password', 'Loraine Mendoza', 'student', NULL, 'BSOA', 'Office Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(123, 'STU091', 'password', 'Joshua Rivera', 'student', NULL, 'BSOA', 'Office Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(124, 'STU092', 'password', 'Sarah Dizon', 'student', NULL, 'BSOA', 'Office Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(125, 'STU093', 'password', 'Carlo Navarro', 'student', NULL, 'BSOA', 'Office Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(126, 'STU094', 'password', 'Monica Reyes', 'student', NULL, 'BSOA', 'Office Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(127, 'STU095', 'password', 'Ethan Salcedo', 'student', NULL, 'BSOA', 'Office Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(128, 'STU096', 'password', 'Rina Mercado', 'student', NULL, 'BSOA', 'Office Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(129, 'STU097', 'password', 'Sean Bautista', 'student', NULL, 'BSOA', 'Office Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(130, 'STU098', 'password', 'Grace Cabrera', 'student', NULL, 'BSOA', 'Office Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(131, 'STU099', 'password', 'Adrian Santiago', 'student', NULL, 'BSOA', 'Office Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(132, 'STU100', 'password', 'Faye Torres', 'student', NULL, 'BSOA', 'Office Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL),
+(133, 'STU101', 'password', 'Noah Padilla', 'student', NULL, 'BSOA', 'Office Administration', '2026-05-26 15:59:30', 'inactive', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -348,7 +478,7 @@ ALTER TABLE `schedules`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=134;
 
 --
 -- AUTO_INCREMENT for table `venues`
@@ -521,6 +651,44 @@ INSERT INTO `facility_schedule_history`
 VALUES (1, 'Room 101', 'created', NULL,
         '{"facility_name":"Room 101","title":"Demonstration schedule","day_of_week":"Monday","time_start":"09:00:00","time_end":"11:00:00","details":"Sample schedule for demonstration. Admins can edit or replace this entry."}',
         'Initial demonstration schedule', NULL);
+
+-- Demonstration reservations and attendance use the active STU001 account.
+INSERT INTO `reservations`
+  (`id`, `teacher_id`, `venue_id`, `event_name`, `target_course`, `target_department`, `attendees_seeded`,
+   `date_of_use`, `time_start`, `time_end`, `proposal_pdf`, `status`, `rejection_reason`,
+   `created_at`, `is_read`, `approved_by`, `approved_at`)
+VALUES
+  (1, 2, 7, 'BSIT Welcome Assembly', 'BSIT', NULL, 1, '2026-12-10', '09:00:00', '11:00:00', NULL, 'approved', NULL, '2026-11-20 10:00:00', 1, 1, '2026-11-21 09:00:00'),
+  (2, 2, 4, 'Web Development Workshop', 'BSIT', NULL, 1, '2026-12-17', '13:00:00', '16:00:00', NULL, 'approved', NULL, '2026-11-25 14:00:00', 1, 1, '2026-11-26 09:30:00'),
+  (3, 2, 1, 'Campus Tech Showcase', 'BSIT', NULL, 1, '2027-01-15', '09:00:00', '12:00:00', NULL, 'approved', NULL, '2026-12-01 10:00:00', 1, 1, '2026-12-02 09:00:00'),
+  (4, 2, 5, 'Intro to Data Analytics', 'BSIT', NULL, 0, '2027-01-22', '13:00:00', '15:00:00', NULL, 'pending', NULL, '2026-12-10 11:00:00', 0, NULL, NULL),
+  (5, 2, 2, 'Student Research Showcase', 'BSIT', NULL, 1, '2027-02-20', '10:00:00', '14:00:00', NULL, 'approved', NULL, '2026-12-13 12:00:00', 1, 1, '2026-12-16 10:00:00'),
+  (6, 2, 6, 'Late Night Study Jam', 'BSIT', NULL, 0, '2027-02-25', '17:00:00', '20:00:00', NULL, 'rejected', 'The requested venue is unavailable during this time.', '2026-12-18 15:00:00', 1, NULL, NULL);
+
+INSERT INTO `event_attendees`
+  (`id`, `reservation_id`, `user_id`, `qr_token`, `attendance_status`, `invite_read`, `invited_at`,
+   `checked_in_at`, `checked_out_at`, `late_reason`, `created_at`)
+VALUES
+  (1, 1, 3, '6f22dac6d7def92bfdf6c067060fd5b69c954006ea881177a632de48cf5ce0b6', 'attended', 1, '2026-11-21 09:10:00', '2026-12-10 09:00:00', '2026-12-10 11:00:00', NULL, '2026-11-21 09:10:00'),
+  (2, 2, 3, '5d5ec0076b2c286b2dfbbe29b70f92c3eff35adcd22346ee981c08e914a282f3', 'absent', 1, '2026-11-26 09:35:00', NULL, NULL, NULL, '2026-11-26 09:35:00'),
+  (3, 3, 3, '784ce3b2b44a05942a4726362fd7d9f2af24ccc84b265d15803686a24c289cd5', 'registered', 0, '2026-12-02 09:05:00', NULL, NULL, NULL, '2026-12-02 09:05:00'),
+  (4, 5, 3, '4ec292746aab12bc15ef32552cd9fdff15a26a199dbde8d093393b239fbc09c8', 'registered', 0, '2026-12-16 10:05:00', NULL, NULL, NULL, '2026-12-16 10:05:00');
+
+INSERT INTO `student_proposals`
+  (`id`, `student_id`, `reviewer_id`, `reviewer_type`, `venue_id`, `event_name`, `date_of_use`,
+   `time_start`, `time_end`, `proposal_pdf`, `status`, `created_at`, `deadline_at`, `reviewed_at`,
+   `resolved_at`, `reviewer_reason`, `escalation_reason`, `resolution_reason`, `escalated_at`, `reservation_id`)
+VALUES
+  (1, 3, 2, 'adviser', 3, 'Student Volunteer Orientation', '2027-01-30', '09:00:00', '11:00:00', NULL, 'pending_review', '2026-12-19 10:00:00', '2026-12-29 17:00:00', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+  (2, 3, 2, 'department_head', 4, 'Community Coding Clinic', '2027-02-06', '13:00:00', '16:00:00', NULL, 'submitted_admin', '2026-12-18 11:00:00', '2026-12-27 17:00:00', '2026-12-20 14:00:00', NULL, NULL, NULL, NULL, NULL, NULL),
+  (3, 3, 2, 'subject_teacher', 7, 'Digital Literacy Outreach', '2027-02-13', '09:00:00', '12:00:00', NULL, 'escalated', '2026-12-01 09:00:00', '2026-12-10 17:00:00', NULL, NULL, NULL, 'No reviewer decision was recorded before the deadline.', NULL, '2026-12-11 09:00:00', NULL),
+  (4, 3, 2, 'adviser', 2, 'Student Research Showcase', '2027-02-20', '10:00:00', '14:00:00', NULL, 'approved', '2026-12-09 15:00:00', '2026-12-16 17:00:00', '2026-12-10 11:00:00', '2026-12-16 10:00:00', NULL, NULL, 'Approved for the scheduled date and venue.', NULL, 5),
+  (5, 3, 2, 'department_head', 6, 'Late Night Study Jam', '2027-02-25', '17:00:00', '20:00:00', NULL, 'rejected', '2026-12-14 13:00:00', '2026-12-18 17:00:00', '2026-12-15 09:00:00', '2026-12-18 15:00:00', NULL, NULL, 'The requested venue is unavailable during this time.', NULL, NULL);
+
+INSERT INTO `feedback` (`id`, `name`, `email`, `message`, `created_at`) VALUES
+  (1, 'Maria Santos', 'maria.santos@example.com', 'The campus navigation app made it easy to find the computer labs. Thank you!', '2026-12-05 10:15:00'),
+  (2, 'Alyssa Fernandez', 'alyssa.fernandez@example.com', 'Please consider adding more seating near the library entrance.', '2026-12-18 14:30:00'),
+  (3, 'Campus Visitor', NULL, 'I would like to see more details about upcoming student activities on the events page.', '2026-12-20 09:10:00');
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

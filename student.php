@@ -5,6 +5,11 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'student') {
     exit;
 }
 $student_name = $_SESSION['user_name'];
+if (empty($_SESSION['profile_image_csrf'])) {
+    $_SESSION['profile_image_csrf'] = bin2hex(random_bytes(32));
+}
+$profile_image = is_string($_SESSION['profile_image'] ?? null) ? $_SESSION['profile_image'] : null;
+$profile_image_csrf = $_SESSION['profile_image_csrf'];
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -32,7 +37,14 @@ $student_name = $_SESSION['user_name'];
         </div>
         <div class="header-right">
             <div class="teacher-info">
-                <i class="fa-solid fa-circle-user"></i>
+                <button class="profile-avatar-trigger" id="profileImageOpen" type="button" aria-label="Change profile image" aria-haspopup="dialog" aria-controls="profileImageModal">
+                    <?php if ($profile_image): ?>
+                        <img class="profile-avatar-image" src="<?php echo htmlspecialchars($profile_image, ENT_QUOTES, 'UTF-8'); ?>" alt="">
+                    <?php else: ?>
+                        <i class="fa-solid fa-circle-user profile-avatar-fallback" aria-hidden="true"></i>
+                    <?php endif; ?>
+                    <span class="profile-avatar-edit" aria-hidden="true"><i class="fa-solid fa-camera"></i></span>
+                </button>
                 <span><?php echo htmlspecialchars($student_name); ?></span>
             </div>
             <div class="account-notifications" id="accountNotifications"></div>
@@ -54,7 +66,7 @@ $student_name = $_SESSION['user_name'];
                 <button class="dashboard-shortcut" type="button" id="showStudentQr" aria-haspopup="dialog" aria-controls="studentQrModal">
                     <i class="fa-solid fa-qrcode" aria-hidden="true"></i> My QR code
                 </button>
-                <a class="dashboard-shortcut primary" href="#studentCampusCalendar"><i class="fa-solid fa-calendar-days"></i> Events calendar</a>
+                <button class="dashboard-shortcut primary" type="button" data-student-view="calendar" aria-controls="studentCampusCalendar"><i class="fa-solid fa-calendar-days"></i> Events calendar</button>
                 <a class="dashboard-shortcut" href="index.php"><i class="fa-solid fa-house"></i> Landing page</a>
             </div>
         </section>
@@ -68,14 +80,18 @@ $student_name = $_SESSION['user_name'];
                 </div>
                 <div class="tabs-wrapper" id="studentDashboardNav">
                     <div class="tabs">
-                        <a class="dashboard-sidebar-link" href="#studentCampusCalendar"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i><span class="dashboard-sidebar-item-label">Campus calendar</span></a>
-                        <a class="dashboard-sidebar-link" href="#studentProposals"><i class="fa-solid fa-file-signature" aria-hidden="true"></i><span class="dashboard-sidebar-item-label">Room proposals</span></a>
+                        <button class="dashboard-sidebar-link" type="button" data-student-view="calendar" aria-controls="studentCampusCalendar" aria-current="page"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i><span class="dashboard-sidebar-item-label">Campus calendar</span></button>
+                        <button class="dashboard-sidebar-link" type="button" data-student-view="proposals" aria-controls="studentProposals"><i class="fa-solid fa-file-signature" aria-hidden="true"></i><span class="dashboard-sidebar-item-label">Room proposals</span></button>
                         <div class="dashboard-sidebar-divider" role="presentation"></div>
-                        <div class="dashboard-sidebar-label">Event history</div>
-                        <div class="student-history-tabs" id="eventHistory">
-                            <button class="tab-btn active" data-history="upcoming"><i class="fa-solid fa-hourglass-half"></i><span class="dashboard-sidebar-item-label">On-going / Pre-booked</span></button>
-                            <button class="tab-btn" data-history="attended"><i class="fa-solid fa-circle-check"></i><span class="dashboard-sidebar-item-label">Attended</span></button>
-                            <button class="tab-btn" data-history="missed"><i class="fa-solid fa-clock-rotate-left"></i><span class="dashboard-sidebar-item-label">Missed / Unable</span></button>
+                        <button class="dashboard-sidebar-link student-history-toggle" id="studentHistoryToggle" type="button" data-student-view="history" aria-controls="eventHistory studentEventHistory" aria-expanded="false">
+                            <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+                            <span class="dashboard-sidebar-item-label">Event history</span>
+                            <i class="fa-solid fa-chevron-down student-history-chevron" aria-hidden="true"></i>
+                        </button>
+                        <div class="student-history-tabs" id="eventHistory" hidden>
+                            <button class="tab-btn active" type="button" data-history="upcoming" aria-controls="studentEventHistory" aria-pressed="true"><i class="fa-solid fa-hourglass-half"></i><span class="dashboard-sidebar-item-label">On-going / Pre-booked</span></button>
+                            <button class="tab-btn" type="button" data-history="attended" aria-controls="studentEventHistory" aria-pressed="false"><i class="fa-solid fa-circle-check"></i><span class="dashboard-sidebar-item-label">Attended</span></button>
+                            <button class="tab-btn" type="button" data-history="missed" aria-controls="studentEventHistory" aria-pressed="false"><i class="fa-solid fa-clock-rotate-left"></i><span class="dashboard-sidebar-item-label">Missed / Unable</span></button>
                         </div>
                     </div>
                 </div>
@@ -86,7 +102,7 @@ $student_name = $_SESSION['user_name'];
                 </div>
             </aside>
             <section class="dashboard-workspace-content" aria-label="Student dashboard sections">
-                <section class="student-campus-calendar" id="studentCampusCalendar" aria-labelledby="studentCampusEventsTitle">
+                <section class="student-campus-calendar" id="studentCampusCalendar" data-student-section="calendar" aria-labelledby="studentCampusEventsTitle">
                     <div class="student-campus-calendar-heading">
                         <div>
                             <span class="dashboard-eyebrow"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Campus calendar</span>
@@ -102,7 +118,7 @@ $student_name = $_SESSION['user_name'];
                     <div class="public-calendar" id="publicCalendar" aria-label="Campus events calendar"></div>
                     <div class="public-calendar-events" id="publicCalendarEvents" aria-live="polite"><p>Select a date to see its events.</p></div>
                 </section>
-                <section class="student-proposals" id="studentProposals" aria-labelledby="studentProposalsTitle">
+                <section class="student-proposals" id="studentProposals" data-student-section="proposals" aria-labelledby="studentProposalsTitle" hidden>
                     <div class="student-proposals-heading">
                         <div>
                             <h2 id="studentProposalsTitle">Room reservation proposals</h2>
@@ -116,16 +132,24 @@ $student_name = $_SESSION['user_name'];
                         <div class="loading-state"><i class="fa-solid fa-spinner fa-spin"></i><span>Loading proposals…</span></div>
                     </div>
                 </section>
-                <div class="tab-content" id="tabContent">
-                    <div class="loading-state">
-                        <i class="fa-solid fa-spinner fa-spin"></i>
-                        <span>Loading...</span>
+                <section class="student-event-history" id="studentEventHistory" data-student-section="history" aria-labelledby="studentEventHistoryTitle" hidden>
+                    <div class="student-event-history-heading">
+                        <h2 id="studentEventHistoryTitle">Event history</h2>
+                        <p>Review your upcoming, attended, and missed campus events.</p>
                     </div>
-                </div>
+                    <div class="tab-content" id="tabContent">
+                        <div class="loading-state">
+                            <i class="fa-solid fa-spinner fa-spin"></i>
+                            <span>Loading...</span>
+                        </div>
+                    </div>
+                </section>
             </section>
         </div>
 
     </main>
+
+    <?php require __DIR__ . '/partials/profile-image-modal.php'; ?>
 
     <div class="modal-overlay" id="studentProposalModal" role="dialog" aria-modal="true" aria-labelledby="studentProposalTitle" aria-hidden="true">
         <div class="modal-box">
@@ -251,5 +275,6 @@ $student_name = $_SESSION['user_name'];
     <script src="js/release-announcement.js"></script>
     <script src="js/page-transition.js"></script>
     <script src="js/dashboard-sidebar.js?v=<?= filemtime(__DIR__ . '/js/dashboard-sidebar.js') ?>"></script>
+    <script src="js/profile-image.js?v=<?= filemtime(__DIR__ . '/js/profile-image.js') ?>"></script>
 </body>
 </html>

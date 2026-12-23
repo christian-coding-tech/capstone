@@ -106,17 +106,27 @@ function migrationChecksum(string $file): string
 
 function migrationAlreadyPresent(PDO $pdo, string $version): bool
 {
-    if ($version !== '20261222120000_password_reset_token_index') {
-        return false;
+    if ($version === '20261223120000_profile_image') {
+        $statement = $pdo->prepare(
+            "SELECT COUNT(*) FROM information_schema.columns
+             WHERE table_schema = DATABASE() AND table_name = 'users' AND column_name = 'profile_image'"
+        );
+        $statement->execute();
+
+        return (int) $statement->fetchColumn() > 0;
     }
 
-    $statement = $pdo->prepare(
-        "SELECT COUNT(*) FROM information_schema.statistics
-         WHERE table_schema = DATABASE() AND table_name = 'password_resets' AND column_name = 'token'"
-    );
-    $statement->execute();
+    if ($version === '20261222120000_password_reset_token_index') {
+        $statement = $pdo->prepare(
+            "SELECT COUNT(*) FROM information_schema.statistics
+             WHERE table_schema = DATABASE() AND table_name = 'password_resets' AND column_name = 'token'"
+        );
+        $statement->execute();
 
-    return (int) $statement->fetchColumn() > 0;
+        return (int) $statement->fetchColumn() > 0;
+    }
+
+    return false;
 }
 
 function recordMigration(PDO $pdo, string $version, string $checksum): void

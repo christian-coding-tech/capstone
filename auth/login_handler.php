@@ -75,6 +75,8 @@ session_regenerate_id(true);
 $_SESSION['user_id']   = $user['id'];
 $_SESSION['user_name'] = $user['full_name'];
 $_SESSION['role']      = $user['role'];
+$_SESSION['profile_image'] = $user['profile_image'] ?? null;
+$_SESSION['profile_image_csrf'] = bin2hex(random_bytes(32));
 
 $log = $pdo->prepare("INSERT INTO login_logs (user_id, action) VALUES (?, 'login')");
 $log->execute([$user['id']]);

@@ -10,8 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let shownMonth = currentDate.month - 1;
     let events = [];
     let selectedDate = '';
-    let loadingMonth = false;
-    let hasLoadedMonth = false;
+    let monthRequestId = 0;
     const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 
     function showEvents(date) {
@@ -54,8 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function loadMonth(quiet = false) {
-        if (loadingMonth) return;
-        loadingMonth = true;
+        const requestId = ++monthRequestId;
         const requestMonth = shownMonth;
         const requestYear = shownYear;
         if (!quiet) calendar.innerHTML = '<p class="public-calendar-loading">Loading calendar…</p>';
@@ -63,13 +61,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const response = await fetch(`auth/public_events.php?month=${requestMonth + 1}&year=${requestYear}`, { cache: 'no-store' });
             const data = await response.json();
             if (!response.ok || !data.success) throw new Error('Calendar unavailable.');
-            if (requestMonth !== shownMonth || requestYear !== shownYear) return;
-            const changed = !hasLoadedMonth || JSON.stringify(events) !== JSON.stringify(data.data);
-            if (changed) {
-                events = data.data;
-                hasLoadedMonth = true;
-                drawCalendar();
-            }
+            if (requestId !== monthRequestId) return;
+            events = data.data;
+            drawCalendar();
             if (!selectedDate || !selectedDate.startsWith(`${shownYear}-${String(shownMonth + 1).padStart(2, '0')}`)) {
                 const today = CampusTime.todayParts();
                 selectedDate = today.year === shownYear && today.month - 1 === shownMonth
@@ -79,10 +73,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (selectedDate) showEvents(selectedDate);
             else eventList.innerHTML = '<p>Select a date to see its events.</p>';
         } catch (error) {
-            if (!quiet) calendar.innerHTML = '<p class="public-calendar-loading">Could not load campus events.</p>';
-            else console.error('Unable to refresh campus events:', error);
-        } finally {
-            loadingMonth = false;
+            if (requestId !== monthRequestId) return;
+            if (!quiet || calendar.querySelector('.public-calendar-loading')) {
+                calendar.innerHTML = '<p class="public-calendar-loading">Could not load campus events.</p>';
+            }
+            if (quiet) console.error('Unable to refresh campus events:', error);
         }
     }
 

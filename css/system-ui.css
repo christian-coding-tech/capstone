@@ -2541,17 +2541,9 @@ body {
 
 @media (min-width: 901px) {
     .dashboard-sidebar {
-        position: fixed;
         top: 96px;
-        bottom: 16px;
-        left: max(12px, calc((100vw - 1600px) / 2 + 12px));
-        width: 250px;
-        max-height: none;
-        z-index: 30;
+        max-height: calc(100vh - 112px);
     }
-
-    .dashboard-workspace > .dashboard-sidebar { grid-area: 1 / 1; }
-    .dashboard-workspace > .dashboard-workspace-content { grid-area: 1 / 2; }
 
     .dashboard-workspace.is-sidebar-collapsed .dashboard-sidebar { width: 76px; }
 }
@@ -2798,6 +2790,69 @@ body {
         min-width: 42px;
         min-height: 42px;
     }
+}
+
+@media (max-width: 760px) {
+    .dashboard-workspace,
+    .dashboard-workspace.is-sidebar-collapsed {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .dashboard-sidebar,
+    .dashboard-sidebar.is-collapsed {
+        position: static;
+        top: auto;
+        width: 100%;
+        max-height: none;
+        overflow: visible;
+    }
+
+    .dashboard-sidebar .tabs-wrapper {
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 8px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .dashboard-sidebar .tabs {
+        width: max-content;
+        min-width: 100%;
+        flex-direction: row;
+        align-items: stretch;
+        gap: 6px;
+    }
+
+    .dashboard-sidebar .tab-btn,
+    .dashboard-sidebar .dashboard-sidebar-link {
+        width: auto;
+        min-width: max-content;
+        min-height: 42px;
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    .dashboard-sidebar .student-history-tabs {
+        display: flex;
+        flex: 0 0 auto;
+        gap: 6px;
+    }
+
+    .dashboard-sidebar .dashboard-sidebar-divider,
+    .dashboard-sidebar .dashboard-sidebar-label {
+        display: none;
+    }
+
+    .dashboard-sidebar.is-collapsed .dashboard-sidebar-header {
+        justify-content: space-between;
+    }
+
+    .dashboard-sidebar.is-collapsed .dashboard-sidebar-heading-label {
+        display: inline;
+    }
+
+    .dashboard-sidebar.is-collapsed .tabs-wrapper { padding: 6px; }
+    .dashboard-sidebar.is-collapsed .dashboard-sidebar-actions { margin: 8px 4px 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

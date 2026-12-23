@@ -88,11 +88,16 @@ document.addEventListener('DOMContentLoaded', () => {
     loginClose.addEventListener('click',  () => closeModal(loginModal));
     loginModal.addEventListener('click', e => { if (e.target === loginModal) closeModal(loginModal); });
 
-    togglePw.addEventListener('click', () => {
-        const isText = pwInput.type === 'text';
-        pwInput.type = isText ? 'password' : 'text';
-        togglePw.querySelector('i').className = isText ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
-    });
+    if (togglePw && pwInput) {
+        togglePw.addEventListener('click', () => {
+            const isText = pwInput.type === 'text';
+            pwInput.type = isText ? 'password' : 'text';
+            togglePw.setAttribute('aria-label', isText ? 'Show password' : 'Hide password');
+            togglePw.setAttribute('aria-pressed', String(!isText));
+            const icon = togglePw.querySelector('i');
+            if (icon) icon.className = isText ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
+        });
+    }
 
     loginForm.addEventListener('submit', async e => {
         e.preventDefault();

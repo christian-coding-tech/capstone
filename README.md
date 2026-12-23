@@ -161,6 +161,7 @@ The check confirms that the Mosquitto service exists, is running, and has a list
 ### Tracked database migrations
 
 - The dated SQL files in `db/migrations/` are the tracked forward-migration stream. Add one SQL statement per new file, use a unique timestamped filename, and do not edit a migration after it has been applied; the runner records and verifies SHA-256 checksums.
+- Teacher and student dashboards support profile images (JPG, PNG, or WebP, up to 5 MB). Fresh imports include the `users.profile_image` field; existing databases should apply the tracked profile-image migration with the migration runner after recording a verified baseline.
 - The older `db/*_migration.sql` files remain manual legacy migrations because their prerequisites overlap and some are data cleanup. Review the matching instructions above and take a backup before applying any legacy file. `clean_seed_activity_migration.sql` is intentionally never run by the migration runner.
 - After importing the current schema or completing the required legacy migrations, initialize the ledger and apply tracked migrations:
 

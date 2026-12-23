@@ -5,6 +5,11 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
     exit;
 }
 $teacher_name = $_SESSION['user_name'];
+if (empty($_SESSION['profile_image_csrf'])) {
+    $_SESSION['profile_image_csrf'] = bin2hex(random_bytes(32));
+}
+$profile_image = is_string($_SESSION['profile_image'] ?? null) ? $_SESSION['profile_image'] : null;
+$profile_image_csrf = $_SESSION['profile_image_csrf'];
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -32,7 +37,14 @@ $teacher_name = $_SESSION['user_name'];
         </div>
         <div class="header-right">
             <div class="teacher-info">
-                <i class="fa-solid fa-circle-user"></i>
+                <button class="profile-avatar-trigger" id="profileImageOpen" type="button" aria-label="Change profile image" aria-haspopup="dialog" aria-controls="profileImageModal">
+                    <?php if ($profile_image): ?>
+                        <img class="profile-avatar-image" src="<?php echo htmlspecialchars($profile_image, ENT_QUOTES, 'UTF-8'); ?>" alt="">
+                    <?php else: ?>
+                        <i class="fa-solid fa-circle-user profile-avatar-fallback" aria-hidden="true"></i>
+                    <?php endif; ?>
+                    <span class="profile-avatar-edit" aria-hidden="true"><i class="fa-solid fa-camera"></i></span>
+                </button>
                 <span><?php echo htmlspecialchars($teacher_name); ?></span>
             </div>
             <div class="account-notifications" id="accountNotifications"></div>
@@ -124,6 +136,8 @@ $teacher_name = $_SESSION['user_name'];
         </div>
 
     </main>
+
+    <?php require __DIR__ . '/partials/profile-image-modal.php'; ?>
 
     <dialog class="proposal-confirm-dialog" id="proposalForwardDialog" aria-labelledby="proposalForwardTitle" aria-describedby="proposalForwardDescription">
         <div class="proposal-confirm-icon" aria-hidden="true"><i class="fa-solid fa-paper-plane"></i></div>
@@ -290,6 +304,7 @@ $teacher_name = $_SESSION['user_name'];
     <script src="js/release-announcement.js"></script>
     <script src="js/page-transition.js"></script>
     <script src="js/dashboard-sidebar.js?v=<?= filemtime(__DIR__ . '/js/dashboard-sidebar.js') ?>"></script>
+    <script src="js/profile-image.js?v=<?= filemtime(__DIR__ . '/js/profile-image.js') ?>"></script>
     <script src="js/teacher.js?v=<?= filemtime(__DIR__ . '/js/teacher.js') ?>"></script>
 </body>
 </html>
