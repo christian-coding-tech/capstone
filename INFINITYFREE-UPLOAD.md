@@ -24,7 +24,9 @@ The production schema includes the `app_releases` table and the initial app vers
 
 ## 2. Configure the website
 
-Copy `htdocs/config.php.example` to `htdocs/config.php` and enter the database details from the control panel. Set `APP_BASE_URL` to the full HTTPS address of the website. SMTP settings are optional, but password recovery email will remain unavailable until a supported SMTP service is configured.
+The project-root `config.php` is a private, Git-ignored file prefilled with this account's database host, name, username, and website URL. Enter the database password from InfinityFree in its `DB_PASSWORD` value, save it, and upload that file separately as `htdocs/config.php`. Never upload it to a public repository or share it in chat. The deployment ZIPs intentionally exclude `config.php`; they include `htdocs/config.php.example` as a template. If you do not have the prepared local file, copy the example to `config.php` and fill in all five database settings.
+
+SMTP settings are optional, but password recovery email will remain unavailable until a supported SMTP service is configured.
 
 The `.htaccess` rules protect the configuration file and database helper from direct web requests. Keep those files in place.
 
